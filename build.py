@@ -1,0 +1,418 @@
+#!/usr/bin/env python3
+"""Sentimental Radio website – built from the saved copy of the old AIIR site (snap.json, sched.json).
+
+python3 build.py   ->  site/
+No AIIR: pages are plain HTML, the song feed comes from our own /api/nowplaying (Netlify function
+reading the Revma stream), pictures are kept in /media/.
+"""
+import json, re, os, shutil, html, datetime
+from bs4 import BeautifulSoup
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SITE = os.path.join(ROOT, 'site')
+O = 'https://www.sentimentalradio.co.uk'
+SNAP = json.load(open(os.path.join(ROOT, 'snap.json')))['pages']
+SCHED = json.load(open(os.path.join(ROOT, 'sched.json')))['out']
+STREAM = 'https://stream.rcs.revma.com/7pm70tfq8vuvv'
+GA = 'G-VYZ3P08VKL'
+EMAIL = 'hello@sentimentalradio.co.uk'
+ADDRESS = 'Sentimental Radio, 408 The Grand, 1 Aytoun Street, Manchester M1 3DA'
+esc = html.escape
+
+
+def soup(path):
+    p = SNAP.get(O + path) or {}
+    return BeautifulSoup(p.get('html') or '', 'lxml')
+
+
+def local_img(u):
+    m = re.match(r'https?://mmo\.aiircdn\.com/656/([\w\-]+\.(?:jpe?g|png|gif|webp))', u or '')
+    return '/media/' + m.group(1) if m else u
+
+
+def local_link(u):
+    return re.sub(r'^https?://(www\.)?sentimentalradio\.co\.uk', '', u or '') or '/'
+
+
+# ---------------------------------------------------------------- layout
+NAV = [('/', 'Home'), ('/about-us/', 'About us'), ('/progs/', 'Programmes'), ('/catch-up/', 'Catch-up'),
+       ('/schedule/', 'Schedule'), ('/played/', 'What was that song?'), ('/contact/', 'Contact')]
+
+
+def page(path, title, body, desc='', wide=False, extra_head=''):
+    desc = desc or 'Sentimental Radio – nostalgia and easy listening, 24 hours a day, from Sinatra and Ella to Matt Monro and Vera Lynn.'
+    nav = ''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if h == path else ""}>{esc(t)}</a></li>' for h, t in NAV)
+    full_title = title if 'Sentimental Radio' in title else f'{title} – Sentimental Radio'
+    return f'''<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(full_title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{O}{path}">
+<meta property="og:title" content="{esc(full_title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{O}{path}">
+<meta property="og:image" content="{O}/brand/icon-1024.png">
+<meta property="og:site_name" content="Sentimental Radio">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#C05C42">
+<link rel="icon" href="/brand/icon-192.png">
+<link rel="apple-touch-icon" href="/brand/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Lora:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/sr.css?v={VER}">
+<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "RadioStation", "name": "Sentimental Radio", "alternateName": "Sentimental Radio UK", "url": O + "/", "logo": O + "/brand/icon-1024.png", "slogan": "Every track takes you back", "description": "Nostalgia and easy listening, 24 hours a day.", "address": {"@type": "PostalAddress", "streetAddress": "408 The Grand, 1 Aytoun Street", "addressLocality": "Manchester", "postalCode": "M1 3DA", "addressCountry": "GB"}, "email": EMAIL, "sameAs": ["https://www.facebook.com/sentimentalradio", "https://www.instagram.com/sentimentalradio"]})}</script>
+{extra_head}
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<div class="stripes" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="logo" href="/"><img src="/brand/logo.png" alt="Sentimental Radio" width="368" height="162"></a>
+    <div class="np" id="np" hidden>
+      <img id="np-art" alt="" src="/brand/icon-192.png" width="64" height="64">
+      <div><span class="np__lab">On air now</span><b id="np-title"></b><span id="np-artist"></span></div>
+    </div>
+    <button class="listen" id="listen" type="button" aria-pressed="false"><span class="listen__ic" aria-hidden="true"></span><span class="listen__t">Listen live</span></button>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <div class="wrap"><button class="nav__btn" type="button" aria-expanded="false" aria-controls="navlist">Menu</button>
+    <ul id="navlist">{nav}</ul></div>
+  </nav>
+</header>
+<main id="main" class="wrap{' wrap--wide' if wide else ''}">
+{body}
+</main>
+<footer class="foot">
+  <div class="stripes" aria-hidden="true"></div>
+  <div class="wrap foot__in">
+    <div><img src="/brand/logo.png" alt="Sentimental Radio" width="220" height="97" loading="lazy"><p>Every track takes you back.</p>
+    <p>On a smart speaker? Just say “Alexa, play Sentimental Radio”.</p></div>
+    <div><h2>Get in touch</h2><p><a href="mailto:{EMAIL}">{EMAIL}</a></p><p>{esc(ADDRESS)}</p></div>
+    <div><h2>The small print</h2><ul>
+      <li><a href="/privacy-policy/">Privacy policy</a></li><li><a href="/terms-and-conditions/">Terms and conditions</a></li>
+      <li><a href="/competition-rules/">Competition rules</a></li><li><a href="/public-file/">Public file</a></li>
+      <li><a href="#" data-cookie-settings>Cookie settings</a></li></ul></div>
+  </div>
+  <p class="wrap foot__copy">© Sentimental Radio Limited</p>
+</footer>
+<audio id="radio" preload="none"></audio>
+<script>window.SR={{stream:"{STREAM}",ga:"{GA}"}};</script>
+<script src="/assets/sr.js?v={VER}" defer></script>
+</body>
+</html>
+'''
+
+
+def write(path, text):
+    d = os.path.join(SITE, path.strip('/'))
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, 'index.html'), 'w').write(text)
+    BUILT.append(path)
+
+
+BUILT = []
+VER = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M')
+
+# ---------------------------------------------------------------- shared content
+def main_col(path):
+    b = soup(path)
+    col = b.select_one('main .dv-grid > .dv-grid__item') or b.select_one('main')
+    return col
+
+
+def clean(node):
+    for sel in ['.aiir-share', 'script', '.c-ad', '.gm-adpos', 'form', '.tb-recently-played', 'style']:
+        for x in node.select(sel):
+            x.decompose()
+    for img in node.select('img'):
+        img['src'] = local_img(img.get('src'))
+        img['loading'] = 'lazy'
+        img.attrs.pop('style', None)
+        if not img.get('alt'):
+            img['alt'] = ''
+    for a in node.select('a[href]'):
+        a['href'] = local_link(a['href'])
+    for f in node.select('iframe'):
+        src = f.get('src', '').replace('www.youtube.com/embed', 'www.youtube-nocookie.com/embed')
+        wrap = soup('/').new_tag('div', attrs={'class': 'video'})
+        f.replace_with(wrap)
+        f['src'] = src
+        f.attrs.pop('style', None)
+        f['loading'] = 'lazy'
+        f['title'] = 'Video'
+        wrap.append(f)
+    # the old video wrappers carried inline padding – drop empty styled divs around .video
+    for d in node.select('div[style]'):
+        if d.select_one('.video'):
+            d.unwrap()
+    for p in node.select('p'):
+        if not p.get_text(strip=True) and not p.select('img, iframe'):
+            p.decompose()
+    return node
+
+
+def programmes():
+    """The 'Programmes & On-Air Features' list from the old home page sidebar."""
+    out = []
+    for li in soup('/').select('.c-page-secondary .tb-sectional li.c-pod'):
+        a = li.select_one('a.c-pod__link'); t = li.select_one('.c-pod__title'); d = li.select_one('.c-pod__description'); im = li.select_one('img')
+        if a and t:
+            out.append({'href': local_link(a['href']), 'title': t.get_text(strip=True), 'desc': d.get_text(strip=True) if d else '',
+                        'img': local_img(im['src']) if im else '/brand/icon-512.png'})
+    return out
+
+
+PROGS = programmes()
+
+
+def prog_cards(items, cls='cards'):
+    return f'<ul class="{cls}">' + ''.join(
+        f'<li class="card"><a href="{p["href"]}"><img src="{p["img"]}" alt="" loading="lazy"><span class="card__b"><b>{esc(p["title"])}</b><span>{esc(p["desc"])}</span></span></a></li>'
+        for p in items) + '</ul>'
+
+
+# ---------------------------------------------------------------- home
+def home():
+    hero = '''<section class="hero">
+  <div class="hero__txt">
+    <h1>Every track takes you back</h1>
+    <p>Nostalgia and easy listening, 24 hours a day – from Sinatra and Ella to Matt Monro and Vera Lynn.</p>
+    <p class="btns"><button class="btn btn--big" type="button" data-play>▶ Listen live</button>
+    <a class="btn btn--line" href="/schedule/">What's on</a> <a class="btn btn--line" href="/catch-up/">Catch up</a></p>
+    <p class="hero__alexa">On a smart speaker? Just say <b>“Alexa, play Sentimental Radio”</b>.</p>
+  </div>
+  <div class="hero__now" id="hero-now">
+    <span class="tag">Playing now</span>
+    <img id="hn-art" src="/brand/icon-512.png" alt="" width="300" height="300">
+    <b id="hn-title">Sentimental Radio</b><span id="hn-artist">Every track takes you back</span>
+    <span class="buy" id="hn-buy"></span>
+  </div>
+</section>'''
+    body = hero + f'''
+<section class="sec"><h2 class="h2">Recently played</h2>
+<p class="lead">Heard a lovely song? Here are the last few we played. <a href="/played/">Look further back</a>.</p>
+<ul class="songs" id="recent"><li class="songs__wait">Loading the playlist…</li></ul></section>
+<section class="sec"><h2 class="h2">Programmes &amp; on-air features</h2>{prog_cards(PROGS)}</section>
+<section class="sec today"><h2 class="h2">On today</h2><div id="today-list"></div><p><a class="btn btn--line" href="/schedule/">The full week</a></p></section>
+'''
+    write('/', page('/', 'Sentimental Radio – every track takes you back', body,
+                    extra_head=f'<script>window.SCHED={json.dumps(SCHEDULE)};</script>'))
+
+
+# ---------------------------------------------------------------- schedule
+SHOW_IMG = {
+    'Songs for the Small Hours': '/shows/songs-for-the-small-hours.jpg',
+    'Sentimental Breakfast': '/shows/sentimental-breakfast.jpg',
+    'The Morning Selection': '/shows/the-morning-selection.jpg',
+    'Lunchtime Favourites': '/shows/lunchtime-favourites.jpg',
+    'Sentimental Afternoons': '/shows/sentimental-afternoons.jpg',
+    'Teatime Treasures': '/shows/teatime-treasures.jpg',
+    'Sentimental Evenings': '/shows/sentimental-evenings.jpg',
+}
+SHOW_LINK = {
+    "Peter Milburn's Sentimental Journey": '/sentimental-journey/',
+    "Gary Robinson's All-Time Number Ones": '/gary-robinsons-all-time-number-ones/',
+    'The Stardust Hour': '/stardust-hour/',
+}
+
+
+def build_schedule():
+    days = {}
+    for d in SCHED.values():
+        wd = d['title'].split(',')[0]
+        items = []
+        for it in d['items']:
+            items.append({'t': it['t'], 'n': it['n'], 'd': it.get('d') or '',
+                          'img': SHOW_IMG.get(it['n']) or local_img(it.get('img')),
+                          'href': SHOW_LINK.get(it['n'], '')})
+        days[wd] = items
+    return days
+
+
+SCHEDULE = build_schedule()
+WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
+
+def schedule_page():
+    tabs = ''.join(f'<li><button type="button" role="tab" data-day="{d}" aria-selected="false">{d}</button></li>' for d in WEEK)
+    panels = ''
+    for d in WEEK:
+        rows = ''
+        for it in SCHEDULE.get(d, []):
+            name = f'<a href="{it["href"]}">{esc(it["n"])}</a>' if it['href'] else esc(it['n'])
+            rows += f'<li class="show" data-t="{it["t"]}"><span class="show__t">{it["t"]}</span><img src="{it["img"]}" alt="" loading="lazy"><span><b>{name}</b><span>{esc(it["d"])}</span></span></li>'
+        panels += f'<div class="sched__day" role="tabpanel" data-day="{d}" hidden><h2 class="h2">{d}</h2><ul class="shows">{rows}</ul></div>'
+    body = f'''<h1 class="h1">Schedule</h1><p class="lead">What's on Sentimental Radio this week. All times are UK time.</p>
+<div class="sched"><ul class="tabs" role="tablist">{tabs}</ul>{panels}</div>'''
+    write('/schedule/', page('/schedule/', 'Schedule', body, 'What’s on Sentimental Radio this week – programmes and times.'))
+
+
+# ---------------------------------------------------------------- catch-up
+CATCHUP_INTRO = {
+    'The Stardust Hour': ('Every night at 10pm, relaxing music to round off your day.', '/media/620a0cf0c46b2.jpg', 'navy'),
+    "Peter Milburn's Sentimental Journey": ('A weekly two-hour selection of sentimental favourites.', '/media/621f90411f712.jpg', 'terra'),
+    "Gary Robinson's All-Time Number Ones": ('A weekly two-hour collection of UK chart toppers.', '/media/692d9fa37df88.jpg', 'green'),
+}
+
+
+def catchup_page():
+    col = main_col('/catch-up/')
+    # walk the old page: each show's name sits in a heading/paragraph, followed by its links
+    shows, cur = [], None
+    for el in col.select('.s-page *'):
+        if el.name in ('h2', 'h3', 'h4', 'strong', 'p', 'b'):
+            txt = el.get_text(' ', strip=True)
+            for name in CATCHUP_INTRO:
+                if txt.startswith(name) and (cur is None or cur['name'] != name):
+                    cur = {'name': name, 'items': []}; shows.append(cur)
+        if el.name == 'a' and 'timbre-player' in (el.get('href') or '') and cur is not None:
+            label = re.sub(r'\.\s', ' ', el.get_text(strip=True))
+            if el['href'] not in [i['u'] for i in cur['items']]:
+                cur['items'].append({'u': el['href'], 'l': label})
+    cards = ''
+    for s in shows:
+        intro, img, col_ = CATCHUP_INTRO[s['name']]
+        if s['items']:
+            first, rest = s['items'][0], s['items'][1:]
+            btns = f'<button class="btn btn--big" type="button" data-episode="{esc(first["u"])}" data-title="{esc(s["name"])} – {esc(first["l"])}">▶ Play the latest ({esc(first["l"])})</button>'
+            btns += '<ul class="eps">' + ''.join(f'<li><button type="button" class="ep" data-episode="{esc(i["u"])}" data-title="{esc(s["name"])} – {esc(i["l"])}">{esc(i["l"])}</button></li>' for i in rest) + '</ul>'
+        else:
+            btns = '<p>Come back soon for recent shows.</p>'
+        cards += f'<section class="cu cu--{col_}"><img src="{img}" alt="" loading="lazy"><div><h2>{esc(s["name"])}</h2><p>{esc(intro)}</p>{btns}</div></section>'
+    if not any(s['name'] == "Gary Robinson's All-Time Number Ones" for s in shows):
+        intro, img, col_ = CATCHUP_INTRO["Gary Robinson's All-Time Number Ones"]
+        cards += f'<section class="cu cu--{col_}"><img src="{img}" alt="" loading="lazy"><div><h2>Gary Robinson\'s All-Time Number Ones</h2><p>{intro}</p><p>Come back soon to hear Gary\'s recent shows.</p></div></section>'
+    body = f'''<h1 class="h1">Catch-up</h1><p class="lead">Missed a programme? Listen again here – press play and it starts straight away.</p>
+{cards}
+<dialog class="ep-dlg" id="ep-dlg"><div class="ep-dlg__in"><h2 id="ep-title"></h2><div class="ep-frame"><iframe id="ep-frame" title="Programme player" allow="autoplay"></iframe></div>
+<form method="dialog"><button class="btn">Close</button></form></div></dialog>'''
+    write('/catch-up/', page('/catch-up/', 'Catch-up – listen again', body, 'Listen again to The Stardust Hour, Peter Milburn’s Sentimental Journey and Gary Robinson’s All-Time Number Ones.'))
+
+
+# ---------------------------------------------------------------- playlist search
+def played_page():
+    body = '''<h1 class="h1">What was that song?</h1>
+<p class="lead">Heard a song on Sentimental Radio in the last seven days but not sure what it was? Pick the day and roughly when you heard it.</p>
+<form class="findsong" id="findsong">
+  <label>Day <select id="fs-day"></select></label>
+  <label>Time <select id="fs-hour"></select></label>
+  <button class="btn btn--big" type="submit">Show me the songs</button>
+</form>
+<ul class="songs songs--list" id="fs-out" aria-live="polite"></ul>'''
+    write('/played/', page('/played/', 'What was that song? – playlist search', body, 'Find a song you heard on Sentimental Radio in the last seven days.'))
+
+
+# ---------------------------------------------------------------- contact
+def contact_page():
+    body = f'''<h1 class="h1">Contact us</h1>
+<section class="hero hero--small"><div class="hero__txt"><h2>Get in touch</h2>
+<p>Request a song, share a memory or tell us what you think. We'd love to hear from you.</p>
+<p class="btns"><a class="btn btn--big" href="#form">Send a message</a> <a class="btn btn--line" href="mailto:{EMAIL}">{EMAIL}</a></p></div></section>
+<ul class="tiles">
+<li><h3>Request a song</h3><p>Tell us the song, the artist and who it's for.</p></li>
+<li><h3>Share a memory</h3><p>A song that takes you back? We'd love to hear the story behind it.</p></li>
+<li><h3>Write to us</h3><p>{esc(ADDRESS)}</p></li></ul>
+<h2 class="h2" id="form">Send us a message</h2>
+<form class="form" name="contact" method="POST" action="/thank-you/" data-netlify="true" netlify-honeypot="bot-field" onsubmit="return window.srSend?srSend(this):true">
+<input type="hidden" name="form-name" value="contact">
+<p class="hp"><label>Leave this empty <input name="bot-field"></label></p>
+<label>Your name <input name="name" required autocomplete="name"></label>
+<label>Your email <input name="email" type="email" required autocomplete="email"></label>
+<label>What is it about?
+<select name="about"><option>A song request</option><option>A memory</option><option>A comment about the station</option><option>Something else</option></select></label>
+<label>Your message <textarea name="message" rows="7" required></textarea></label>
+<button class="btn btn--big" type="submit">Send message</button>
+<p class="form__note">We use your details only to reply to you. See our <a href="/privacy-policy/">privacy policy</a>.</p>
+</form>'''
+    write('/contact/', page('/contact/', 'Contact us and request a song', body, 'Request a song, share a memory or get in touch with Sentimental Radio.'))
+    write('/thank-you/', page('/thank-you/', 'Thank you', '<h1 class="h1">Thank you</h1><p class="lead">Your message is on its way to us. We read every one.</p><p><a class="btn" href="/">Back to the home page</a></p>'))
+
+
+# ---------------------------------------------------------------- player
+def player_page():
+    body = '''<section class="player">
+<img id="pl-art" src="/brand/icon-512.png" alt="" width="360" height="360">
+<span class="tag">On air now</span>
+<h1 id="pl-title">Sentimental Radio</h1><p id="pl-artist" class="player__artist">Every track takes you back</p>
+<button class="playbig" type="button" data-play aria-label="Play Sentimental Radio"><span class="listen__ic" aria-hidden="true"></span></button>
+<p class="buy" id="pl-buy"></p>
+<p class="lead">Keep this page open while you listen. You can also listen on a smart speaker: just say “Alexa, play Sentimental Radio”.</p>
+</section>
+<section class="sec"><h2 class="h2">Recently played</h2><ul class="songs" id="recent"></ul></section>'''
+    write('/player/', page('/player/', 'Listen live', body, 'Listen live to Sentimental Radio – nostalgia and easy listening, 24 hours a day.'))
+
+
+# ---------------------------------------------------------------- programmes page
+def progs_page():
+    body = f'<h1 class="h1">Programmes &amp; on-air features</h1><p class="lead">Our programmes, and the features you hear during them.</p>{prog_cards(PROGS, "cards cards--big")}'
+    # artist profiles
+    arts = []
+    for path in ARTIST_PAGES:
+        b = soup(path); h = b.select_one('main h1')
+        img = b.select_one('main .s-page img')
+        arts.append({'href': path, 'title': h.get_text(strip=True) if h else path.strip('/'), 'desc': '', 'img': local_img(img['src']) if img else '/brand/icon-512.png'})
+    arts.sort(key=lambda a: a['title'].replace('Dame ', '').replace('The ', ''))
+    body += f'<h2 class="h2">Artist profiles</h2><p class="lead">The stories behind some of the voices you hear on Sentimental Radio.</p>{prog_cards(arts, "cards cards--artists")}'
+    write('/progs/', page('/progs/', 'Programmes', body, 'Programmes, on-air features and artist profiles on Sentimental Radio.'))
+
+
+# ---------------------------------------------------------------- plain content pages
+SPECIAL = {'/', '/catch-up/', '/schedule/', '/played/', '/contact/', '/player/', '/searchresults/', '/hm-the-queen/', '/artist/', '/progs/'}
+FEATURE_PAGES = {'/great-american-songbook/', '/easy-listening-at-eurovision/', '/the-beatles-songbook/', '/sing-something-simple/',
+                 '/stardust-hour/', '/sentimental-journey/', '/gary-robinsons-all-time-number-ones/'}
+SMALL_PRINT = {'/competition-rules/', '/terms-and-conditions/', '/privacy-policy/', '/public-file/', '/about-us/'}
+ARTIST_PAGES = sorted(p.replace(O, '') for p, v in SNAP.items()
+                      if v.get('status') == 200 and p.replace(O, '') not in SPECIAL | FEATURE_PAGES | SMALL_PRINT)
+
+
+def content_pages():
+    for url, v in SNAP.items():
+        path = url.replace(O, '')
+        if v.get('status') != 200 or path in SPECIAL:
+            continue
+        col = clean(main_col(path))
+        h1 = col.select_one('h1')
+        title = h1.get_text(strip=True) if h1 else path.strip('/').replace('-', ' ').title()
+        inner = col.select_one('.s-page') or col
+        old = soup(path)
+        md = old.select_one('meta[name=description]')
+        desc = md['content'].strip() if md and md.get('content') else re.sub(r'\s+', ' ', inner.get_text(' ', strip=True))[:155]
+        more = ''
+        if path in ARTIST_PAGES or path in FEATURE_PAGES:
+            others = [p for p in PROGS if p['href'] != path][:4]
+            more = f'<aside class="more"><h2 class="h2">More from Sentimental Radio</h2>{prog_cards(others)}</aside>'
+        cls = 'prose prose--legal' if path in SMALL_PRINT - {'/about-us/'} else 'prose'
+        body = f'<article class="{cls}"><h1 class="h1">{esc(title)}</h1>{inner.decode_contents()}</article>{more}'
+        write(path, page(path, title, body, desc))
+
+
+# ---------------------------------------------------------------- run
+if os.path.isdir(SITE):
+    shutil.rmtree(SITE)
+shutil.copytree(os.path.join(ROOT, 'static'), SITE)
+home(); schedule_page(); catchup_page(); played_page(); contact_page(); player_page(); progs_page(); content_pages()
+write('/app/', page('/app/', 'Listen live', open(os.path.join(SITE, 'player', 'index.html')).read().split('<main id="main" class="wrap">')[1].split('</main>')[0]))
+
+# sitemap + robots
+urls = [p for p in BUILT if p not in ('/thank-you/', '/app/')]
+open(os.path.join(SITE, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+                                                    ''.join(f'<url><loc>{O}{p}</loc></url>\n' for p in urls) + '</urlset>\n')
+open(os.path.join(SITE, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {O}/sitemap.xml\n')
+open(os.path.join(SITE, 'llms.txt'), 'w').write(f'''# Sentimental Radio
+
+> Sentimental Radio is a UK online radio station playing nostalgia and easy listening 24 hours a day – crooners, big bands,
+> the Great American Songbook and much-loved favourites from Sinatra and Ella Fitzgerald to Matt Monro and Vera Lynn.
+> Based in Manchester. Listen online at {O}/player/, in the Sentimental Radio app, or say "Alexa, play Sentimental Radio".
+
+- [Listen live]({O}/player/)
+- [Schedule]({O}/schedule/)
+- [Catch-up]({O}/catch-up/): The Stardust Hour, Peter Milburn's Sentimental Journey, Gary Robinson's All-Time Number Ones
+- [Programmes and artist profiles]({O}/progs/)
+- [About us]({O}/about-us/)
+- [Contact and song requests]({O}/contact/)
+''')
+print('pages:', len(BUILT))

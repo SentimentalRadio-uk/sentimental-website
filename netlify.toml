@@ -1,0 +1,19 @@
+[build]
+  command = "pip install -r requirements.txt && python3 build.py"
+  publish = "site"
+[[redirects]]
+  from = "/searchresults/*"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/hm-the-queen/"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/played/*"
+  to = "/played/"
+  status = 301
+[[redirects]]
+  from = "/artist/*"
+  to = "/played/"
+  status = 302
