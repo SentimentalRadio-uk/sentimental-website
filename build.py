@@ -253,9 +253,9 @@ def schedule_page():
 
 # ---------------------------------------------------------------- catch-up
 CATCHUP_INTRO = {
-    'The Stardust Hour': ('Every night at 10pm, relaxing music to round off your day.', '/media/620a0cf0c46b2.jpg', 'navy'),
-    "Peter Milburn's Sentimental Journey": ('A weekly two-hour selection of sentimental favourites.', '/media/621f90411f712.jpg', 'terra'),
-    "Gary Robinson's All-Time Number Ones": ('A weekly two-hour collection of UK chart toppers.', '/media/692d9fa37df88.jpg', 'green'),
+    'The Stardust Hour': ('Every night at 10pm, relaxing music to round off your day.', '/media/620a0cf0c46b2.jpg', 'navy', 'stardust'),
+    "Peter Milburn's Sentimental Journey": ('A weekly two-hour selection of sentimental favourites.', '/media/621f90411f712.jpg', 'terra', 'journey'),
+    "Gary Robinson's All-Time Number Ones": ('A weekly two-hour collection of UK chart toppers.', '/media/692d9fa37df88.jpg', 'green', 'gary'),
 }
 
 
@@ -275,20 +275,20 @@ def catchup_page():
                 cur['items'].append({'u': el['href'], 'l': label})
     cards = ''
     for s in shows:
-        intro, img, col_ = CATCHUP_INTRO[s['name']]
+        intro, img, col_, key = CATCHUP_INTRO[s['name']]
         if s['items']:
             first, rest = s['items'][0], s['items'][1:]
             btns = f'<button class="btn btn--big" type="button" data-episode="{esc(first["u"])}" data-title="{esc(s["name"])} – {esc(first["l"])}">▶ Play the latest ({esc(first["l"])})</button>'
             btns += '<ul class="eps">' + ''.join(f'<li><button type="button" class="ep" data-episode="{esc(i["u"])}" data-title="{esc(s["name"])} – {esc(i["l"])}">{esc(i["l"])}</button></li>' for i in rest) + '</ul>'
         else:
             btns = '<p>Come back soon for recent shows.</p>'
-        cards += f'<section class="cu cu--{col_}"><img src="{img}" alt="" loading="lazy"><div><h2>{esc(s["name"])}</h2><p>{esc(intro)}</p>{btns}</div></section>'
+        cards += f'<section class="cu cu--{col_}" data-feed="{key}" data-name="{esc(s["name"])}"><img src="{img}" alt="" loading="lazy"><div><h2>{esc(s["name"])}</h2><p>{esc(intro)}</p><div class="cu__eps">{btns}</div></div></section>'
     if not any(s['name'] == "Gary Robinson's All-Time Number Ones" for s in shows):
-        intro, img, col_ = CATCHUP_INTRO["Gary Robinson's All-Time Number Ones"]
-        cards += f'<section class="cu cu--{col_}"><img src="{img}" alt="" loading="lazy"><div><h2>Gary Robinson\'s All-Time Number Ones</h2><p>{intro}</p><p>Come back soon to hear Gary\'s recent shows.</p></div></section>'
+        intro, img, col_, key = CATCHUP_INTRO["Gary Robinson's All-Time Number Ones"]
+        cards += f'<section class="cu cu--{col_}" data-feed="{key}" data-name="Gary Robinson&#x27;s All-Time Number Ones"><img src="{img}" alt="" loading="lazy"><div><h2>Gary Robinson\'s All-Time Number Ones</h2><p>{intro}</p><p>Come back soon to hear Gary\'s recent shows.</p></div></section>'
     body = f'''<h1 class="h1">Catch-up</h1><p class="lead">Missed a programme? Listen again here – press play and it starts straight away.</p>
 {cards}
-<dialog class="ep-dlg" id="ep-dlg"><div class="ep-dlg__in"><h2 id="ep-title"></h2><div class="ep-frame"><iframe id="ep-frame" title="Programme player" allow="autoplay"></iframe></div>
+<dialog class="ep-dlg" id="ep-dlg"><div class="ep-dlg__in"><h2 id="ep-title"></h2><div class="ep-frame"><iframe id="ep-frame" title="Programme player" allow="autoplay"></iframe></div><audio id="ep-audio" controls preload="none"></audio>
 <form method="dialog"><button class="btn">Close</button></form></div></dialog>'''
     write('/catch-up/', page('/catch-up/', 'Catch-up – listen again', body, 'Listen again to The Stardust Hour, Peter Milburn’s Sentimental Journey and Gary Robinson’s All-Time Number Ones.'))
 

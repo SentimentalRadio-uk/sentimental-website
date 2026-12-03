@@ -64,14 +64,34 @@
   /* ---------- catch-up ---------- */
   var dlg = $('#ep-dlg');
   if (dlg) {
-    $$('[data-episode]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        if (!au.paused) stop();
-        $('#ep-title').textContent = b.dataset.title; $('#ep-frame').src = b.dataset.episode;
-        dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');
+    var fr = $('#ep-frame'), ea = $('#ep-audio');
+    var open = function (b) {
+      if (!au.paused) stop();
+      $('#ep-title').textContent = b.dataset.title;
+      var u = b.dataset.episode;
+      if (/\.(mp3|m4a|aac)(\?|$)/i.test(u)) { fr.parentNode.hidden = true; ea.hidden = false; ea.src = u; ea.play().catch(function () { }); }
+      else { ea.hidden = true; ea.removeAttribute('src'); fr.parentNode.hidden = false; fr.src = u; }
+      dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');
+    };
+    var wire = function (root) { $$('[data-episode]', root).forEach(function (b) { b.addEventListener('click', function () { open(b); }); }); };
+    wire(document);
+    dlg.addEventListener('close', function () { fr.src = 'about:blank'; ea.pause(); ea.removeAttribute('src'); });
+    // newest editions straight from the programme feeds
+    var nice = function (it) {
+      var d = it.date ? new Date(it.date) : null;
+      if (d && !isNaN(d)) { var day = d.getDate(), sfx = (day % 10 === 1 && day !== 11) ? 'st' : (day % 10 === 2 && day !== 12) ? 'nd' : (day % 10 === 3 && day !== 13) ? 'rd' : 'th'; return day + sfx + ' ' + d.toLocaleDateString('en-GB', { month: 'long' }); }
+      return it.title;
+    };
+    fetch('/api/catchup').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d) return;
+      $$('.cu[data-feed]').forEach(function (sec) {
+        var l = (d[sec.dataset.feed] || []).filter(function (i) { return i.audio || i.link; }); if (!l.length) return;
+        var nm = sec.dataset.name, u = function (i) { return i.audio || i.link; };
+        var h = '<button class="btn btn--big" type="button" data-episode="' + esc(u(l[0])) + '" data-title="' + esc(nm + ' – ' + nice(l[0])) + '">▶ Play the latest (' + esc(nice(l[0])) + ')</button>';
+        h += '<ul class="eps">' + l.slice(1, 10).map(function (i) { return '<li><button type="button" class="ep" data-episode="' + esc(u(i)) + '" data-title="' + esc(nm + ' – ' + nice(i)) + '">' + esc(nice(i)) + '</button></li>'; }).join('') + '</ul>';
+        var box = $('.cu__eps', sec); box.innerHTML = h; wire(box);
       });
-    });
-    dlg.addEventListener('close', function () { $('#ep-frame').src = 'about:blank'; });
+    }).catch(function () { });
   }
 
   /* ---------- playlist search ---------- */
