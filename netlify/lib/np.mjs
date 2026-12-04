@@ -7,10 +7,13 @@ const KEEP = 3200; // about 7 days, for the playlist search
 
 // Things the playout sends that are not songs (adverts, idents, voice links...)
 const JA = /^(a:?d|ads?|advert|this is|you'?re listening|your listening|sentimental ?radio|sentimentalradio\.co\.uk|station id|ident|news|weather|travel)$/i;
+// "The Cagney" comes through between songs – not a song (John, 4 Dec)
+const JX = /^the cagney$/i;
 const JT = /voice ?only|ad ?break|advert|^sweeper|^jingle|^promo$|^ident|^liner|^news$|sentimental ?radio|you'?re listening|^id$/i;
 export function isSong(artist, title) {
   if (!artist || !title) return false;
   if (JA.test(artist.trim()) || JT.test(title.trim()) || JT.test(artist.trim())) return false;
+  if (JX.test(artist.trim()) || JX.test(title.trim())) return false;
   return true;
 }
 
@@ -66,9 +69,21 @@ const norm = (x) => norm0(String(x || "").replace(/&/g, " and ")).split(" ").map
 const overlap = (a, b) => { const A = new Set(a.split(" ")), B = new Set(b.split(" ")); let n = 0; A.forEach((w) => { if (B.has(w)) n++; }); return n / Math.max(A.size, B.size, 1); };
 
 // Album art + Apple Music link from Apple's public search.
+// Tries the full name first, then simpler searches: "A and B" or "A & B" duets, then the first artist only.
 export async function lookup(artist, title) {
+  const t = title.replace(/\(.*?\)/g, "").trim();
+  const firstArtist = artist.split(/\s+(?:and|&|with|feat\.?|ft\.?|duet with)\s+|,\s*/i)[0].trim();
+  const terms = [`${artist} ${t}`, `${artist.replace(/\s+(and|&)\s+/gi, " ")} ${t}`, `${firstArtist} ${t}`];
+  for (const term of [...new Set(terms)]) {
+    const r = await lookupOnce(artist, title, term, firstArtist);
+    if (r.art) return r;
+  }
+  return {};
+}
+
+async function lookupOnce(artist, title, term, firstArtist) {
   try {
-    const q = encodeURIComponent(`${artist} ${title.replace(/\(.*?\)/g, "")}`);
+    const q = encodeURIComponent(term);
     const r = await fetch(`https://itunes.apple.com/search?term=${q}&media=music&entity=song&limit=10&country=GB`);
     if (!r.ok) return {};
     const d = await r.json();
@@ -77,7 +92,8 @@ export async function lookup(artist, title) {
     for (const x of d.results || []) {
       const xa = norm(x.artistName), xt = norm(x.trackName);
       let sc = 0;
-      if (xa === na) sc += 4; else if (xa.includes(na) || na.includes(xa)) sc += 3; else if (na.split(" ")[0] && xa.includes(na.split(" ")[0])) sc += 1;
+      const nf = norm(firstArtist);
+      if (xa === na) sc += 4; else if (xa.includes(na) || na.includes(xa)) sc += 3; else if (nf && xa.includes(nf)) sc += 3; else if (na.split(" ")[0] && xa.includes(na.split(" ")[0])) sc += 1;
       if (xt === nt) sc += 4; else if (xt.includes(nt) || nt.includes(xt)) sc += 2; else if (overlap(xt, nt) >= 0.6) sc += 2;
       if (/karaoke|tribute|made famous|in the style/i.test(x.artistName + " " + x.collectionName)) sc -= 5;
       if (sc > bestScore) { bestScore = sc; best = x; }
