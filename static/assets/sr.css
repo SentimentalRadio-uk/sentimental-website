@@ -201,3 +201,7 @@ select:focus,input:focus,textarea:focus{border-color:var(--terra);outline:0}
   .listen__t{display:none}.listen{padding:10px}
   .h1{font-size:1.9rem}
 }
+
+/* grids inside page text (About us) – John 4 Dec */
+.prose .cards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.prose .cards--artists{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
