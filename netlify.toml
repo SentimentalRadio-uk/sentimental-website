@@ -6,6 +6,10 @@
   to = "/"
   status = 301
 [[redirects]]
+  from = "/schedule/*"
+  to = "/"
+  status = 301
+[[redirects]]
   from = "/hm-the-queen/"
   to = "/"
   status = 301
