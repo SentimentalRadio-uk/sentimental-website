@@ -21,3 +21,7 @@
   from = "/artist/*"
   to = "/played/"
   status = 302
+[[redirects]]
+  from = "/fred-astaire/"
+  to = "/artists/"
+  status = 301
