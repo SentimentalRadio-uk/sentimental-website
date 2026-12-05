@@ -39,7 +39,7 @@
       [['hn', 'hn'], ['pl', 'pl']].forEach(function (p) { var t = $('#' + p[0] + '-title'); if (t) { t.textContent = n.title; $('#' + p[0] + '-artist').textContent = n.artist; $('#' + p[0] + '-art').src = n.art || '/brand/icon-512.png'; $('#' + p[0] + '-buy').innerHTML = buy(n); } });
       if (!au.paused) meta();
     }
-    var r = $('#recent'); if (r) r.innerHTML = list.slice(1, 13).map(card).join('');
+    var r = $('#recent'); if (r) { var rn = +(r.getAttribute('data-n') || 12); r.innerHTML = list.slice(1, 1 + rn).map(card).join('') + (r.getAttribute('data-more') ? '<li class="song song--more"><a href="/played/"><span>What was that song?</span><b>→</b></a></li>' : ''); }
   }
   function upd() { if (document.hidden && au.paused) return; fetch('/api/nowplaying', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(show).catch(function () { }); }
   upd(); setInterval(upd, 30000); document.addEventListener('visibilitychange', function () { if (!document.hidden) upd(); });
@@ -143,4 +143,14 @@
   if (c === 'yes') loadGA(); else if (c !== 'no') banner();
   $$('[data-cookie-settings]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); banner(); }); });
 
+})();
+/* artist picks: a different few on each visit (John, 5 Dec) */
+(function () {
+  [].forEach.call(document.querySelectorAll('[data-pick]'), function (ul) {
+    var n = +ul.getAttribute('data-pick'), more = ul.querySelector('.card--more');
+    var items = [].slice.call(ul.querySelectorAll('li.card')).filter(function (li) { return li !== more; });
+    for (var i = items.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = items[i]; items[i] = items[j]; items[j] = t; }
+    items.forEach(function (li, i) { if (i < n) ul.insertBefore(li, more); else li.remove(); });
+    ul.classList.add('is-picked');
+  });
 })();
