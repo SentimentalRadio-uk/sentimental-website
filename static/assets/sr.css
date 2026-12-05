@@ -249,3 +249,6 @@ select:focus,input:focus,textarea:focus{border-color:var(--terra);outline:0}
 .song .buy{gap:3px}.song .buy a{font-size:.66rem;padding:2px 5px}
 @media (max-width:560px){.song .buy{flex-wrap:wrap}}
 .cards--artists .card img,.artist__pic img{object-position:50% 15%}
+/* 5 Dec 15:00 – whole faces: cards keep the photos' own shape */
+.cards--artists .card img{aspect-ratio:420/326;object-position:50% 20%}
+.cards--artists .card img[src*="Awamrt"]{object-position:50% 4%}
