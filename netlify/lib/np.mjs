@@ -78,7 +78,19 @@ export async function lookup(artist, title) {
     const r = await lookupOnce(artist, title, term, firstArtist);
     if (r.art) return r;
   }
-  return {};
+  return artistOnly(firstArtist || artist);
+}
+
+// No match for the song: use a cover from an album by the same artist, so the song is never shown with a stranger's face.
+async function artistOnly(artist) {
+  try {
+    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(artist)}&media=music&entity=album&limit=15&country=GB`);
+    if (!r.ok) return { lv: 2 };
+    const d = await r.json(); const na = norm(artist);
+    const x = (d.results || []).find(a => norm(a.artistName) === na && !/karaoke|tribute|various/i.test(a.collectionName + " " + a.artistName));
+    if (!x) return { lv: 2 };
+    return { art: (x.artworkUrl100 || "").replace(/\/\d+x\d+bb\./, "/600x600bb."), album: x.collectionName || "", lv: 2, approx: true };
+  } catch (e) { return { lv: 2 }; }
 }
 
 async function lookupOnce(artist, title, term, firstArtist) {
@@ -91,9 +103,11 @@ async function lookupOnce(artist, title, term, firstArtist) {
     let best = null, bestScore = -1;
     for (const x of d.results || []) {
       const xa = norm(x.artistName), xt = norm(x.trackName);
-      let sc = 0;
+      let sc = 0, as = 0;
       const nf = norm(firstArtist);
-      if (xa === na) sc += 4; else if (xa.includes(na) || na.includes(xa)) sc += 3; else if (nf && xa.includes(nf)) sc += 3; else if (na.split(" ")[0] && xa.includes(na.split(" ")[0])) sc += 1;
+      if (xa === na) as = 4; else if (xa.includes(na) || na.includes(xa)) as = 3; else if (nf && xa.includes(nf)) as = 3;
+      if (as < 3) continue; // a different singer's version is the wrong picture
+      sc += as;
       if (xt === nt) sc += 4; else if (xt.includes(nt) || nt.includes(xt)) sc += 2; else if (overlap(xt, nt) >= 0.6) sc += 2;
       if (/karaoke|tribute|made famous|in the style/i.test(x.artistName + " " + x.collectionName)) sc -= 5;
       if (sc > bestScore) { bestScore = sc; best = x; }
@@ -104,6 +118,7 @@ async function lookupOnce(artist, title, term, firstArtist) {
       apple: best.trackViewUrl || "",
       album: best.collectionName || "",
       year: (best.releaseDate || "").slice(0, 4),
+      lv: 2,
     };
   } catch (e) { return {}; }
 }
@@ -131,10 +146,12 @@ export async function poll() {
   let tries = 0;
   for (const s of state.recent) {
     if (tries >= 2) break;
-    if (s.art || (s.tries || 0) >= 3) continue;
+    const old = s.art && s.lv !== 2; // found with the old, looser matching: check it once more
+    if ((s.art && !old) || (!old && (s.tries || 0) >= 3)) continue;
     tries++;
     const info = await lookup(s.artist, s.title);
     s.tries = (s.tries || 0) + 1;
+    if (old) { delete s.art; delete s.apple; delete s.album; delete s.year; s.lv = 2; }
     if (info.art) Object.assign(s, info);
   }
   await st.setJSON(KEY, state);
