@@ -10,8 +10,19 @@ const JA = /^(a:?d|ads?|advert|this is|you'?re listening|your listening|sentimen
 // "The Cagney" comes through between songs – not a song (John, 4 Dec)
 const JX = /^the cagney$/i;
 const JT = /voice ?only|ad ?break|advert|^sweeper|^jingle|^promo$|^ident|^liner|^news$|sentimental ?radio|you'?re listening|^id$/i;
+// John's list of production items (5 Dec, Sentimental_Links.pdf): voice links, birthday items, adverts, promos, station imaging
+const MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december";
+const JP = new RegExp([
+  "\\blinks?\\b",
+  "^(" + MONTHS + ")\\s+\\d{1,2}(st|nd|rd|th)\\b",
+  "^ads?\\b", "^(dhsc|fca|promo|sr|se)\\b", "healthy choices", "motor finance",
+  "you'?re listening to", "this is sentimental", "sentimental radio", "voice only",
+  "with strap", "no strap", "clean voice", "keith & lynn", "runs till", "\\bmix\\s*\\d*$",
+  "on sentimental$", "radio lollipop", "voter registration"
+].join("|"), "i");
 export function isSong(artist, title) {
   if (!artist || !title) return false;
+  if (JP.test(`${artist.trim()} - ${title.trim()}`) || JP.test(title.trim())) return false;
   if (JA.test(artist.trim()) || JT.test(title.trim()) || JT.test(artist.trim())) return false;
   if (JX.test(artist.trim()) || JX.test(title.trim())) return false;
   return true;
