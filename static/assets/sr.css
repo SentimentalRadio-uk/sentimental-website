@@ -241,3 +241,11 @@ select:focus,input:focus,textarea:focus{border-color:var(--terra);outline:0}
 @media (max-width:560px){.prose .cards--pick9{grid-template-columns:repeat(2,1fr)}}
 .cards--artists .card__b b{font-size:clamp(.85rem,7.4cqw,1.08rem)}
 @media (min-width:901px){.prose .cards--pick9{width:min(1136px,calc(100vw - 44px))}}
+.listen{white-space:nowrap}
+/* 5 Dec (2): small shop links in one line, artist name stands out */
+.song > div > span:not(.buy){color:var(--terra-d);font-weight:700;font-size:1.02rem}
+.song .buy{flex-wrap:nowrap;gap:5px;padding-top:6px}
+.song .buy a{font-size:.72rem;padding:2px 8px;border-width:1px;white-space:nowrap;color:var(--muted)}
+.song .buy{gap:3px}.song .buy a{font-size:.66rem;padding:2px 5px}
+@media (max-width:560px){.song .buy{flex-wrap:wrap}}
+.cards--artists .card img,.artist__pic img{object-position:50% 15%}
