@@ -1,13 +1,13 @@
 // GET /api/nowplaying  ->  { onair, recent[24], checked }
 // GET /api/nowplaying?from=ISO&to=ISO  ->  songs played in that window (playlist search, last 7 days)
-import { read, poll } from "../lib/np.mjs";
+import { read, poll, isSong } from "../lib/np.mjs";
 
 export default async (req) => {
   const u = new URL(req.url);
   let s = await read();
   const age = s.checked ? Date.now() - Date.parse(s.checked) : Infinity;
   if (age > 150000 || u.searchParams.has("refresh")) s = await poll(); // safety net if the schedule is late
-  let recent = s.recent || [];
+  let recent = (s.recent || []).filter((x) => isSong(x.artist, x.title));
   const from = u.searchParams.get("from"), to = u.searchParams.get("to");
   if (from || to) {
     const a = from ? Date.parse(from) : 0, b = to ? Date.parse(to) : Infinity;
