@@ -25,3 +25,15 @@
   from = "/fred-astaire/"
   to = "/artists/"
   status = 301
+[[redirects]]
+  from = "/glenn-miller/"
+  to = "/artists/"
+  status = 302
+[[redirects]]
+  from = "/alma-cogan/"
+  to = "/artists/"
+  status = 302
+[[redirects]]
+  from = "/val-doonican/"
+  to = "/artists/"
+  status = 302

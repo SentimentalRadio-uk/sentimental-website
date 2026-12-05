@@ -10,7 +10,8 @@ from bs4 import BeautifulSoup
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(ROOT, 'site')
-O = 'https://www.sentimentalradio.co.uk'
+O = 'https://www.sentimentalradio.co.uk'  # snapshot addresses
+CANON = 'https://sentimentalradio.co.uk'  # live address (www redirects here)
 SNAP = json.load(open(os.path.join(ROOT, 'snap.json')))['pages']
 SCHED = json.load(open(os.path.join(ROOT, 'sched.json')))['out']
 STREAM = 'https://stream.rcs.revma.com/7pm70tfq8vuvv'
@@ -53,11 +54,11 @@ def page(path, title, body, desc='', wide=False, extra_head=''):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(full_title)}</title>
 <meta name="description" content="{esc(desc)}">
-<link rel="canonical" href="{O}{path}">
+<link rel="canonical" href="{CANON}{path}">
 <meta property="og:title" content="{esc(full_title)}">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:url" content="{O}{path}">
-<meta property="og:image" content="{O}/brand/icon-1024.png">
+<meta property="og:url" content="{CANON}{path}">
+<meta property="og:image" content="{CANON}/brand/icon-1024.png">
 <meta property="og:site_name" content="Sentimental Radio">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#C05C42">
@@ -66,7 +67,7 @@ def page(path, title, body, desc='', wide=False, extra_head=''):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Lora:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/sr.css?v={VER}">
-<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "RadioStation", "name": "Sentimental Radio", "alternateName": "Sentimental Radio UK", "url": O + "/", "logo": O + "/brand/icon-1024.png", "slogan": "Every track takes you back", "description": "Nostalgia and easy listening, 24 hours a day.", "areaServed": "GB", "email": EMAIL, "sameAs": ["https://www.facebook.com/sentimentalradio", "https://www.instagram.com/sentimentalradio"]})}</script>
+<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "RadioStation", "name": "Sentimental Radio", "alternateName": "Sentimental Radio UK", "url": CANON + "/", "logo": CANON + "/brand/icon-1024.png", "slogan": "Every track takes you back", "description": "Nostalgia and easy listening, 24 hours a day.", "areaServed": "GB", "email": EMAIL, "sameAs": ["https://www.facebook.com/sentimentalradio", "https://www.instagram.com/sentimentalradio"]})}</script>
 {extra_head}
 </head>
 <body>
@@ -507,19 +508,19 @@ write('/app/', page('/app/', 'Listen live', open(os.path.join(SITE, 'player', 'i
 # sitemap + robots
 urls = [p for p in BUILT if p not in ('/thank-you/', '/app/')]
 open(os.path.join(SITE, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-                                                    ''.join(f'<url><loc>{O}{p}</loc></url>\n' for p in urls) + '</urlset>\n')
-open(os.path.join(SITE, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {O}/sitemap.xml\n')
+                                                    ''.join(f'<url><loc>{CANON}{p}</loc></url>\n' for p in urls) + '</urlset>\n')
+open(os.path.join(SITE, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {CANON}/sitemap.xml\n')
 open(os.path.join(SITE, 'llms.txt'), 'w').write(f'''# Sentimental Radio
 
 > Sentimental Radio is a UK online radio station playing nostalgia and easy listening 24 hours a day – crooners, big bands,
 > the Great American Songbook and much-loved favourites from Sinatra and Ella Fitzgerald to Matt Monro and Vera Lynn.
-> Based in Manchester. Listen online at {O}/player/, in the Sentimental Radio app, or say "Alexa, play Sentimental Radio".
+> Based in Manchester. Listen online at {CANON}/player/, in the Sentimental Radio app, or say "Alexa, play Sentimental Radio".
 
-- [Listen live]({O}/player/)
-- [Catch-up]({O}/catch-up/): The Stardust Hour, Peter Milburn's Sentimental Journey, Gary Robinson's All-Time Number Ones
-- [Programmes]({O}/progs/)
-- [Artist profiles]({O}/artists/)
-- [About us]({O}/about-us/)
-- [Contact us]({O}/contact/)
+- [Listen live]({CANON}/player/)
+- [Catch-up]({CANON}/catch-up/): The Stardust Hour, Peter Milburn's Sentimental Journey, Gary Robinson's All-Time Number Ones
+- [Programmes]({CANON}/progs/)
+- [Artist profiles]({CANON}/artists/)
+- [About us]({CANON}/about-us/)
+- [Contact us]({CANON}/contact/)
 ''')
 print('pages:', len(BUILT))
