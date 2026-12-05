@@ -252,3 +252,8 @@ select:focus,input:focus,textarea:focus{border-color:var(--terra);outline:0}
 /* 5 Dec 15:00 – whole faces: cards keep the photos' own shape */
 .cards--artists .card img{aspect-ratio:420/326;object-position:50% 20%}
 .cards--artists .card img[src*="Awamrt"]{object-position:50% 4%}
+/* 5 Dec 15:30 – whole faces on tall photos (card shows ~56–62% of the height) */
+.cards--artists .card img[src*="Peggy_Lee"]{object-position:50% 55%}
+.cards--artists .card img[src*="KayStarr"]{object-position:50% 6%}
+.cards--artists .card img[src*="Frank_Sinatra_(1957)"]{object-position:50% 0%}
+.cards--artists .card img[src*="Sammy_Davis_Jr_1989"]{object-position:50% 8%}
