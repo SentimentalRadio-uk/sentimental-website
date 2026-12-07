@@ -4,7 +4,7 @@ import { read, poll, isSong } from "../_lib/np.js";
 
 export async function onRequestGet({ request, env }) {
   const req = request;
-  if (!env.NP) return new Response(JSON.stringify({ live: false, recent: [], error: "KV namespace NP not bound" }), { status: 500, headers: { "content-type": "application/json" } });
+  if (!env.NP && !env.DB) return new Response(JSON.stringify({ live: false, recent: [], error: "KV namespace NP not bound" }), { status: 500, headers: { "content-type": "application/json" } });
   const u = new URL(req.url);
   let s = await read(env);
   const age = s.checked ? Date.now() - Date.parse(s.checked) : Infinity;

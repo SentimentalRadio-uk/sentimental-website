@@ -31,7 +31,20 @@ export function isSong(artist, title) {
 }
 
 // Cloudflare: state lives in the KV namespace bound as NP.
+// State lives in the shared D1 database bound as DB (table kv, key "sentimental:<name>").
+// Workers KV on the free plan allows only 1,000 writes a day for the whole account, and we check every minute.
+// Falls back to the KV namespace NP (reads the old list once, and if DB isn't bound).
 export function store(env) {
+  const key = (k) => "sentimental:" + k;
+  if (env.DB) return {
+    get: async (k) => {
+      const r = await env.DB.prepare("SELECT v FROM kv WHERE k = ?").bind(key(k)).first();
+      if (r) return JSON.parse(r.v);
+      if (env.NP) { const v = await env.NP.get(k); return v ? JSON.parse(v) : null; }
+      return null;
+    },
+    setJSON: (k, v) => env.DB.prepare("INSERT INTO kv (k, v) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(key(k), JSON.stringify(v)).run(),
+  };
   return {
     get: async (k) => { const v = await env.NP.get(k); return v ? JSON.parse(v) : null; },
     setJSON: (k, v) => env.NP.put(k, JSON.stringify(v)),
