@@ -1,8 +1,14 @@
-// Keep test copies of the site out of Google. Only sentimentalradio.co.uk / www.sentimentalradio.co.uk may be indexed.
+// Send www.sentimentalradio.co.uk to sentimentalradio.co.uk (the main address), and keep test copies of the site out of Google.
+const MAIN = "sentimentalradio.co.uk";
+const OTHER = "www.sentimentalradio.co.uk";
 export async function onRequest(context) {
+  const url = new URL(context.request.url);
+  if (url.hostname === OTHER) {
+    url.hostname = MAIN;
+    return Response.redirect(url.toString(), 301);
+  }
   const res = await context.next();
-  const host = new URL(context.request.url).hostname;
-  if (host !== "www.sentimentalradio.co.uk" && host !== "sentimentalradio.co.uk") {
+  if (url.hostname !== MAIN) {
     const r = new Response(res.body, res);
     r.headers.set("X-Robots-Tag", "noindex, nofollow");
     return r;
