@@ -1,6 +1,7 @@
 // Cloudflare Pages version of netlify/lib/np.mjs
 // Sentimental Radio – live now playing, read straight from the Revma stream (no AIIR).
 import jpeg from "jpeg-js";
+import { searchMusic } from "./music.js";
 
 export const STREAM = "https://stream.rcs.revma.com/7pm70tfq8vuvv";
 const KEY = "nowplaying";
@@ -122,9 +123,7 @@ export async function lookup(artist, title) {
 // No match for the song: use a cover from an album by the same artist, so the song is never shown with a stranger's face.
 async function artistOnly(artist) {
   try {
-    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(artist)}&media=music&entity=album&limit=15&country=GB`);
-    if (!r.ok) return { lv: LV };
-    const d = await r.json(); const na = norm(artist);
+    const d = await searchMusic(artist, "album"); const na = norm(artist);
     const list = (d.results || []).filter(a => norm(a.artistName) === na && !/karaoke|tribute|various/i.test(a.collectionName + " " + a.artistName));
     for (const x of list.slice(0, 6)) {
       if (!x.artworkUrl100 || await boxed(x.artworkUrl100)) continue;
@@ -137,9 +136,7 @@ async function artistOnly(artist) {
 async function lookupOnce(artist, title, term, firstArtist) {
   try {
     const q = encodeURIComponent(term);
-    const r = await fetch(`https://itunes.apple.com/search?term=${q}&media=music&entity=song&limit=10&country=GB`);
-    if (!r.ok) return {};
-    const d = await r.json();
+    const d = await searchMusic(decodeURIComponent(q), "song");
     const na = norm(artist), nt = norm(title);
     const ranked = [];
     for (const x of d.results || []) {
@@ -189,6 +186,7 @@ export async function poll(env) {
   // try again for earlier songs that came through without a cover (at most 2 per check)
   let tries = 0;
   for (const s of state.recent) {
+    if (!s.art && !s.dz && s.at > new Date(Date.now() - 2 * 86400000).toISOString()) { s.tries = 0; s.dz = 1; } // one more go now Deezer is the fallback (7 Dec 2026)
     if (tries >= 2) break;
     const old = s.art && s.lv !== LV; // found with the old, looser matching: check it once more
     if ((s.art && !old) || (!old && (s.tries || 0) >= 3)) continue;
