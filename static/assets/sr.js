@@ -117,8 +117,7 @@
 
   /* ---------- contact form ---------- */
   window.srSend = function (f) {
-    var data = new URLSearchParams(new FormData(f)).toString();
-    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: data })
+    fetch(f.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(f) })
       .then(function (r) { if (!r.ok) throw 0; f.outerHTML = '<p class="sent">Thank you – your message is on its way to us. We read every one.</p>'; })
       .catch(function () { f.submit(); });
     return false;

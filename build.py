@@ -363,9 +363,9 @@ def contact_page():
 <li><h3>Share a memory</h3><p>A song that takes you back? We'd love to hear the story behind it.</p></li>
 <li><h3>Tell us what you think</h3><p>Ideas, favourite artists or anything else – we read every message.</p></li></ul>
 <h2 class="h2" id="form">Send us a message</h2>
-<form class="form" name="contact" method="POST" action="/thank-you/" data-netlify="true" netlify-honeypot="bot-field" onsubmit="return window.srSend?srSend(this):true">
-<input type="hidden" name="form-name" value="contact">
-<p class="hp"><label>Leave this empty <input name="bot-field"></label></p>
+<form class="form" name="contact" method="POST" action="https://formsubmit.co/hello@sentimentalradio.co.uk" onsubmit="return window.srSend?srSend(this):true">
+<input type="hidden" name="_subject" value="Sentimental Radio website message"><input type="hidden" name="_next" value="https://www.sentimentalradio.co.uk/thank-you/"><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false">
+<p class="hp"><label>Leave this empty <input name="_honey"></label></p>
 <label>Your name <input name="name" required autocomplete="name"></label>
 <label>Your email <input name="email" type="email" required autocomplete="email"></label>
 <label>What is it about?

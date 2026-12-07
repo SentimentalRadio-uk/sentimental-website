@@ -1,0 +1,9 @@
+/searchresults/*  /  301
+/schedule/*  /  301
+/hm-the-queen/  /  301
+/played/:song  /played/  301
+/artist/*  /played/  302
+/fred-astaire/  /artists/  301
+/glenn-miller/  /artists/  302
+/alma-cogan/  /artists/  302
+/val-doonican/  /artists/  302
