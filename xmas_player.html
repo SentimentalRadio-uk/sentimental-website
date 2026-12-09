@@ -55,7 +55,14 @@ h1 span{color:var(--gold)}
 .vol{display:flex;align-items:center;gap:8px;color:var(--pine2)}
 .vol input{width:110px;accent-color:var(--cran)}
 .status{font-size:.92rem;color:#6a5f58;margin:4px 0 0;min-height:1.4em}
-.buy{display:inline-block;margin-top:10px;font-size:.85rem;font-weight:700;color:var(--pine2);text-decoration:none;border:1.5px solid var(--line,#E6D8C8);border-radius:999px;padding:4px 12px}
+.buy{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.buy a{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;font-weight:700;text-decoration:none;border-radius:999px;padding:6px 14px;color:var(--pine);background:#fff;border:2px solid #E6D8C8;transition:.15s}
+.buy a:hover{border-color:var(--cran);color:var(--cran)}
+.buy a i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+li .buy{justify-content:flex-start;gap:5px;margin-top:5px}
+li .buy a{font-size:.72rem;padding:2px 9px;background:rgba(255,255,255,.08);border:1px solid rgba(243,216,148,.45);color:var(--gold-l)}
+li .buy a:hover{background:rgba(255,255,255,.16);color:#fff;border-color:var(--gold-l)}
+li .buy a i{width:7px;height:7px}
 .count{margin:16px 0 0;text-align:center;color:var(--gold-l);font-weight:700;letter-spacing:.04em}
 .count b{font:400 1.5rem Pacifico,cursive;color:#fff;margin:0 4px}
 section.rp{margin-top:18px;background:rgba(255,248,238,.07);border:1px solid rgba(227,176,75,.35);border-radius:20px;padding:14px 14px 6px;backdrop-filter:blur(2px)}
@@ -104,7 +111,7 @@ footer .sr{font:400 1.25rem Pacifico,cursive;color:#fff}
       <span class="sr-only">Volume</span><input id="vol" type="range" min="0" max="1" step="0.01" value="1"></label>
   </div>
   <p class="status" id="st" role="status">Starting…</p>
-  <a class="buy" id="buy" href="#" target="_blank" rel="noopener" hidden>Find this song on Apple Music</a>
+  <div class="buy" id="buy" hidden></div>
 </main>
 
 <p class="count" id="count"></p>
@@ -130,6 +137,11 @@ footer .sr{font:400 1.25rem Pacifico,cursive;color:#fff}
   var au=document.getElementById("au"), btn=document.getElementById("play"), ic=document.getElementById("ic"), st=document.getElementById("st");
   var tap=document.getElementById("tap"), playing=false, want=false, retry=null, lastKey="";
   var PLAY="M8 5.5v13l11-6.5z", PAUSE="M7 5h4v14H7zm6 0h4v14h-4z";
+  function q(s){return encodeURIComponent((s.artist+" "+s.title.replace(/\(.*?\)/g,"")).trim())}
+  function buy(s){var ap=s.apple||("https://music.apple.com/gb/search?term="+q(s));
+    return '<a target="_blank" rel="noopener" href="'+esc(ap)+'"><i style="--c:#FA2D48"></i>Apple Music</a>'+
+      '<a target="_blank" rel="noopener" href="https://www.amazon.co.uk/s?k='+q(s)+'&i=digital-music"><i style="--c:#25D1DA"></i>Amazon</a>'+
+      '<a target="_blank" rel="noopener" href="https://open.spotify.com/search/'+q(s)+'"><i style="--c:#1DB954"></i>Spotify</a>'}
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function setUI(){ic.setAttribute("d",playing?PAUSE:PLAY);btn.setAttribute("aria-label",(playing?"Pause":"Play")+" Sentimental Christmas")}
   function start(){
@@ -159,7 +171,7 @@ footer .sr{font:400 1.25rem Pacifico,cursive;color:#fff}
         lastKey=k; var img=document.getElementById("img"), ph=document.getElementById("ph");
         if(cur.art){img.style.opacity=0;img.onload=function(){img.hidden=false;ph.hidden=true;img.style.opacity=1};img.src=cur.art;img.alt=cur.title+" – "+cur.artist}
         else{img.hidden=true;ph.hidden=false}
-        var b=document.getElementById("buy"); if(cur.apple){b.href=cur.apple;b.hidden=false}else b.hidden=true;
+        var b=document.getElementById("buy"); b.innerHTML=buy(cur); b.hidden=false;
         if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:cur.title,artist:cur.artist,album:"Sentimental Christmas",
           artwork:[{src:cur.art||"/brand/icon-512.png",sizes:"512x512"}]})}catch(e){}}
       }
@@ -167,7 +179,7 @@ footer .sr{font:400 1.25rem Pacifico,cursive;color:#fff}
     var r=(d.recent||[]).slice(0,12), ul=document.getElementById("recent");
     ul.innerHTML=r.length?r.map(function(x){var tm=(x.at||"").slice(11,16);
       return '<li>'+(x.art?'<img src="'+esc(x.art.replace("600x600","120x120"))+'" alt="" loading="lazy">':'<div class="sq">♪</div>')+
-      '<div class="tx"><b>'+esc(x.title)+'</b><span>'+esc(x.artist)+'</span></div><time>'+esc(tm)+'</time></li>'}).join(""):'<li class="empty">The first songs will appear here shortly.</li>';
+      '<div class="tx"><b>'+esc(x.title)+'</b><span>'+esc(x.artist)+'</span><div class="buy">'+buy(x)+'</div></div><time>'+esc(tm)+'</time></li>'}).join(""):'<li class="empty">The first songs will appear here shortly.</li>';
   }
   function load(){fetch(API,{cache:"no-store"}).then(function(r){return r.json()}).then(show).catch(function(){})}
   load(); setInterval(load,15000);
