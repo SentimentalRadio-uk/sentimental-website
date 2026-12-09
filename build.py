@@ -546,6 +546,12 @@ def legal_fix(path, inner):
         else:
             inner.append(node)
     if path == '/public-file/':
+        # there's no form on this page: point people to the contact page instead
+        for q in inner.find_all('p'):
+            if q.get_text(strip=True).startswith("If you'd like to contact us, please fill in the form below"):
+                q.clear(); q.append(BeautifulSoup('To contact us, use our <a href="/contact/">contact page</a>.', 'html.parser'))
+        for t in inner.find_all(string=re.compile(r'or use the form below')):
+            t.replace_with(str(t).replace('or use the form below', 'or use our contact page'))
         for t in inner.find_all(string=re.compile(r'Last updated: \d+ \w+ 20\d\d')):
             t.replace_with(re.sub(r'Last updated: \d+ \w+ 20\d\d', 'Last updated: 9 December 2026', str(t)))
 
