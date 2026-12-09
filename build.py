@@ -506,6 +506,14 @@ def legal_fix(path, inner):
     for t in inner.find_all(string=re.compile(r'1st December 2025')):
         t.replace_with(str(t).replace('1st December 2025', LEGAL_DATE))
     if path == '/competition-rules/':
+        # John 9 Dec: no magazines or other groups' 'Winsomething' / 'Clicks Win' pages
+        for q in inner.find_all('p'):
+            t = norm(q.get_text())
+            if t.startswith('1.2') and 'magazine' in t and 'Specific Terms' in t:
+                q.clear()
+                q.append('1.2 Each Competition may also have its own specific terms and conditions explaining how to enter, what the '
+                         'opening/closing dates and times are, what the Competition winner\u2019s prize will be etc. These \u201cSpecific Terms\u201d '
+                         'will, as applicable, be broadcast on-air and/or published on our website or social media pages promoting the particular Competition.')
         for q in inner.find_all('p'):
             if 'Phone-paid Services Authority' in q.get_text() or 'psauthority' in str(q):
                 q.decompose()
