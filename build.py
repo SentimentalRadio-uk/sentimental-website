@@ -225,6 +225,26 @@ def prog_cards(items, cls='cards'):
 
 
 # ---------------------------------------------------------------- home
+XMAS_STREAM = 'https://stream.rcs.revma.com/9ag0rm8ngwpwv'
+# Sentimental Christmas (9–25 Dec 2026): banner on the home page, hidden by the browser after Christmas Day
+XMAS_BANNER = '''<section class="xmas" id="xmas" aria-label="Sentimental Christmas">
+  <div class="xmas__txt">
+    <span class="xmas__new">New – our Christmas station</span>
+    <h2>Sentimental <span>Christmas</span></h2>
+    <p>The classic Christmas songs, 24 hours a day, right up to Christmas Day – Bing, Nat, Ella, Dean, Doris and so many more.</p>
+  </div>
+  <a class="xmas__btn" href="/sentimental-christmas/" data-xmas>▶&nbsp; Listen to Sentimental Christmas</a>
+</section>
+<script>(function(){var b=document.getElementById("xmas");if(new Date()>new Date("2026-12-26T00:00:00")){b.remove();return}
+b.querySelector("[data-xmas]").addEventListener("click",function(e){var r=document.getElementById("radio");if(r&&!r.paused)r.pause();
+var w=window.open("/sentimental-christmas/","sentimentalchristmas","width=500,height=860,resizable=yes,scrollbars=yes");if(w){e.preventDefault();w.focus()}})})();</script>'''
+
+
+def xmas_page():
+    t = open(os.path.join(ROOT, 'xmas_player.html')).read().replace('__STREAM__', XMAS_STREAM).replace('__CANON__', CANON)
+    write('/sentimental-christmas/', t)
+
+
 def home():
     hero = '''<section class="hero">
   <div class="hero__txt">
@@ -241,7 +261,7 @@ def home():
     <span class="buy" id="hn-buy"></span>
   </div>
 </section>'''
-    body = hero + f'''
+    body = XMAS_BANNER + hero + f'''
 <section class="sec"><h2 class="h2">Recently played</h2>
 <ul class="songs songs--home" id="recent" data-n="9" data-more="1"><li class="songs__wait">Loading the playlist…</li></ul></section>
 <section class="sec"><h2 class="h2">Some of the artists we play</h2>{art_pick(5)}</section>
@@ -408,7 +428,7 @@ def progs_page():
 
 # ---------------------------------------------------------------- plain content pages
 ARTS = []
-SPECIAL = {'/', '/catch-up/', '/schedule/', '/artists/', '/played/', '/contact/', '/player/', '/searchresults/', '/hm-the-queen/', '/artist/', '/progs/'}
+SPECIAL = {'/sentimental-christmas/', '/', '/catch-up/', '/schedule/', '/artists/', '/played/', '/contact/', '/player/', '/searchresults/', '/hm-the-queen/', '/artist/', '/progs/'}
 FEATURE_PAGES = {'/great-american-songbook/', '/easy-listening-at-eurovision/', '/the-beatles-songbook/', '/sing-something-simple/',
                  '/stardust-hour/', '/sentimental-journey/', '/gary-robinsons-all-time-number-ones/'}
 SMALL_PRINT = {'/competition-rules/', '/terms-and-conditions/', '/privacy-policy/', '/public-file/', '/about-us/'}
@@ -502,7 +522,7 @@ def artist_pages():
 if os.path.isdir(SITE):
     shutil.rmtree(SITE)
 shutil.copytree(os.path.join(ROOT, 'static'), SITE)
-progs_page(); home(); catchup_page(); played_page(); contact_page(); player_page(); content_pages(); artist_pages()
+progs_page(); home(); catchup_page(); played_page(); contact_page(); player_page(); xmas_page(); content_pages(); artist_pages()
 write('/app/', page('/app/', 'Listen live', open(os.path.join(SITE, 'player', 'index.html')).read().split('<main id="main" class="wrap">')[1].split('</main>')[0]))
 
 # sitemap + robots
