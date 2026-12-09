@@ -257,3 +257,44 @@ select:focus,input:focus,textarea:focus{border-color:var(--terra);outline:0}
 .cards--artists .card img[src*="KayStarr"]{object-position:50% 6%}
 .cards--artists .card img[src*="Frank_Sinatra_(1957)"]{object-position:50% 0%}
 .cards--artists .card img[src*="Sammy_Davis_Jr_1989"]{object-position:50% 8%}
+
+/* Sentimental Christmas (9–25 Dec 2026): home page banner + menu item, with falling snow */
+.snowfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.xmas{position:relative;overflow:hidden;display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:26px 0 0;padding:52px 30px 30px 128px;border-radius:var(--r);
+  color:#FFF8EE;background:radial-gradient(90% 160% at 15% 0%,#2f7354 0%,#164a36 40%,#0d2a1f 100%);border:4px solid #E3B04B;
+  box-shadow:var(--sh),inset 0 0 0 2px rgba(255,255,255,.08),inset 0 -40px 60px -30px rgba(255,255,255,.18)}
+.xmas:after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;z-index:1;pointer-events:none;
+  background:radial-gradient(18px 12px at 20px 22px,#fff 98%,transparent) 0 0/46px 22px repeat-x;opacity:.92}
+.xmas__lights{position:absolute;left:0;top:0;width:100%;height:34px;z-index:2}
+.xmas__bulbs{position:absolute;left:0;right:0;top:6px;height:30px;z-index:3}
+.xmas__bulbs i{position:absolute;top:6px;width:11px;height:17px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);
+  box-shadow:0 0 12px 3px var(--c);animation:twinkle 1.6s ease-in-out infinite;animation-delay:var(--d)}
+.xmas__bulbs i:before{content:"";position:absolute;left:2px;top:-4px;width:7px;height:5px;background:#3b3b3b;border-radius:2px}
+@keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.45;filter:brightness(.7)}}
+.xmas__holly{position:absolute;left:14px;top:40px;width:104px;height:78px;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.xmas__baubles{position:absolute;right:26px;top:0;height:110px;width:120px;z-index:2;pointer-events:none}
+.xmas__baubles span{position:absolute;top:0;width:2px;height:var(--h);background:#E3B04B}
+.xmas__baubles span:after{content:"";position:absolute;left:-15px;bottom:-30px;width:32px;height:32px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85) 0 12%,var(--c) 34%,rgba(0,0,0,.35) 100%);box-shadow:0 6px 12px -4px rgba(0,0,0,.5)}
+.xmas__baubles span:before{content:"";position:absolute;left:-5px;bottom:0;width:12px;height:6px;background:#E3B04B;border-radius:2px 2px 0 0}
+.xmas__baubles span:nth-child(1){left:10px;animation:swing 4s ease-in-out infinite}.xmas__baubles span:nth-child(2){left:55px;animation:swing 5s ease-in-out infinite -1s}
+.xmas__baubles span:nth-child(3){left:98px;animation:swing 4.5s ease-in-out infinite -2s}
+.xmas__baubles span{transform-origin:top center}
+@keyframes swing{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-4deg)}}
+.xmas__txt{position:relative;z-index:2;flex:1 1 380px}
+.xmas__new{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:#C8102E;color:#fff;border-radius:999px;padding:5px 14px;border:1.5px solid #F3D894}
+.xmas h2{font:400 2.9rem/1.15 Pacifico,cursive;margin:.2em 0 .1em;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.45)}
+.xmas h2 span{color:#F3C75A}
+.xmas p{margin:0;color:#E2EEE7;font-size:1.12rem}
+.xmas__btn{position:relative;z-index:2;display:inline-block;background:linear-gradient(#D21F3C,#A8162D);color:#fff!important;text-decoration:none;font-weight:700;font-size:1.25rem;
+  padding:17px 30px;border-radius:999px;border:3px solid #F3D894;box-shadow:0 12px 24px -10px rgba(0,0,0,.7),0 0 0 6px rgba(243,216,148,.18);white-space:nowrap;margin-right:150px}
+.xmas__btn:hover{filter:brightness(1.1)}
+@media (max-width:900px){.xmas__btn{margin-right:0}.xmas__baubles{display:none}}
+@media (max-width:700px){.xmas{padding:110px 20px 34px}.xmas__holly{top:34px;left:50%;transform:translateX(-50%)}.xmas h2{font-size:2.2rem}.xmas__btn{width:100%;text-align:center;white-space:normal;font-size:1.1rem;padding:15px 18px}}
+@media (prefers-reduced-motion:reduce){.xmas__bulbs i,.xmas__baubles span{animation:none}}
+/* menu item */
+.nav li.nav-xmas{margin-left:auto}
+.nav li.nav-xmas a{position:relative;overflow:hidden;background:linear-gradient(#1d5a40,#123326);color:#F3D894;font-weight:700;border-left:3px solid #E3B04B;border-right:3px solid #E3B04B}
+.nav li.nav-xmas a:hover{background:linear-gradient(#236b4c,#164032);color:#fff}
+.nav li.nav-xmas a span{color:#fff}
+@media (max-width:760px){.nav li.nav-xmas{margin-left:0}.nav li.nav-xmas a{border:0;border-top:3px solid #E3B04B}}
