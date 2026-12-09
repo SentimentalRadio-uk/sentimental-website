@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sentimental Christmas – listen live</title>
+<meta name="description" content="Sentimental Christmas from Sentimental Radio – the classic Christmas songs, 24 hours a day, right up to Christmas Day.">
+<link rel="canonical" href="__CANON__/sentimental-christmas/">
+<meta property="og:title" content="Sentimental Christmas – listen live">
+<meta property="og:description" content="The classic Christmas songs, 24 hours a day, from Sentimental Radio.">
+<meta property="og:url" content="__CANON__/sentimental-christmas/">
+<meta property="og:image" content="__CANON__/brand/icon-1024.png">
+<meta name="theme-color" content="#123326">
+<link rel="icon" href="/brand/icon-192.png">
+<link rel="apple-touch-icon" href="/brand/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Lora:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pine:#123326;--pine2:#1b4535;--pine3:#245641;--gold:#E3B04B;--gold-l:#F3D894;--cran:#B3243A;--terra:#C05C42;--cream:#FFF8EE;--ink:#2B2522;--mist:#CFE0D6}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+html{background:#0b2119}
+body{background:radial-gradient(120% 60% at 50% -8%,#2a6049 0%,var(--pine) 50%,#0b2119 100%) no-repeat,#0b2119;min-height:100vh;color:var(--cream);
+  font:400 17px/1.55 "Source Sans 3",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.page{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 18px calc(28px + env(safe-area-inset-bottom))}
+.stripes{height:14px;margin:0 auto 10px;max-width:220px;background:repeating-linear-gradient(to bottom,var(--gold) 0 2px,transparent 2px 5px);opacity:.8}
+header{text-align:center}
+.from{font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-l);font-weight:700}
+h1{font:400 clamp(2.4rem,9vw,3.3rem)/1.05 Pacifico,cursive;margin:.12em 0 .05em;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.35)}
+h1 span{color:var(--gold)}
+.strap{margin:0;color:var(--mist);font-size:1rem}
+.holly{display:inline-block;margin:0 6px;color:var(--cran)}
+.card{margin-top:18px;background:var(--cream);color:var(--ink);border-radius:26px;padding:22px 20px 22px;box-shadow:0 26px 60px -24px rgba(0,0,0,.7);
+  position:relative;text-align:center;border:3px solid var(--gold)}
+.card:before{content:"";position:absolute;inset:7px;border:1px dashed rgba(179,36,58,.35);border-radius:20px;pointer-events:none}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:var(--cran);
+  border-radius:999px;padding:5px 13px}
+.tag i{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:pulse 1.6s infinite}
+.tag.off{background:#7b6f68}.tag.off i{animation:none;opacity:.6}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%{box-shadow:0 0 0 9px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.art{width:min(300px,72vw);aspect-ratio:1;margin:16px auto 14px;border-radius:18px;overflow:hidden;background:var(--pine);box-shadow:0 14px 30px -14px rgba(0,0,0,.6);
+  border:5px solid #fff;outline:2px solid var(--gold);position:relative}
+.art img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .5s}
+.art .ph{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,var(--pine3),var(--pine));color:var(--gold);
+  font:400 2.1rem/1.05 Pacifico,cursive;text-align:center;padding:20px}
+.art .ph small{display:block;font:700 .75rem "Source Sans 3",sans-serif;letter-spacing:.2em;color:var(--mist);margin-top:10px;text-transform:uppercase}
+#t{font:700 1.55rem/1.2 Lora,Georgia,serif;margin:4px 0 2px;color:var(--pine)}
+#a{font-size:1.15rem;color:var(--terra);font-weight:600;margin:0}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:18px;margin:18px 0 6px}
+.play{width:86px;height:86px;border-radius:50%;border:0;background:var(--cran);color:#fff;cursor:pointer;display:grid;place-items:center;
+  box-shadow:0 10px 22px -8px rgba(179,36,58,.8),inset 0 -4px 0 rgba(0,0,0,.18);transition:transform .15s}
+.play:hover{transform:scale(1.05)}.play:active{transform:scale(.97)}
+.play svg{width:36px;height:36px}
+.vol{display:flex;align-items:center;gap:8px;color:var(--pine2)}
+.vol input{width:110px;accent-color:var(--cran)}
+.status{font-size:.92rem;color:#6a5f58;margin:4px 0 0;min-height:1.4em}
+.buy{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.buy a{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;font-weight:700;text-decoration:none;border-radius:999px;padding:6px 14px;color:var(--pine);background:#fff;border:2px solid #E6D8C8;transition:.15s}
+.buy a:hover{border-color:var(--cran);color:var(--cran)}
+.buy a i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+li .buy{justify-content:flex-start;gap:5px;margin-top:5px}
+li .buy a{font-size:.72rem;padding:2px 9px;background:rgba(255,255,255,.08);border:1px solid rgba(243,216,148,.45);color:var(--gold-l)}
+li .buy a:hover{background:rgba(255,255,255,.16);color:#fff;border-color:var(--gold-l)}
+li .buy a i{width:7px;height:7px}
+.count{margin:16px 0 0;text-align:center;color:var(--gold-l);font-weight:700;letter-spacing:.04em}
+.count b{font:400 1.5rem Pacifico,cursive;color:#fff;margin:0 4px}
+section.rp{margin-top:18px;background:rgba(255,248,238,.07);border:1px solid rgba(227,176,75,.35);border-radius:20px;padding:14px 14px 6px;backdrop-filter:blur(2px)}
+section.rp h2{font:700 1.15rem Lora,serif;margin:2px 4px 10px;color:var(--gold-l);display:flex;align-items:center;gap:10px}
+section.rp h2:after{content:"";flex:1;height:8px;background:repeating-linear-gradient(to bottom,rgba(227,176,75,.6) 0 1px,transparent 1px 3px)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;padding:8px 4px;border-top:1px solid rgba(255,255,255,.08)}
+li:first-child{border-top:0}
+li img,li .sq{width:52px;height:52px;border-radius:9px;object-fit:cover;flex:none;background:var(--pine3)}
+li .sq{display:grid;place-items:center;color:var(--gold);font:400 1.1rem Pacifico,cursive}
+li .tx{min-width:0;flex:1}
+li b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+li span{display:block;color:var(--mist);font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li time{font-size:.85rem;color:var(--gold-l);font-weight:700;flex:none}
+.empty{color:var(--mist);padding:10px 4px 14px}
+footer{text-align:center;margin-top:22px;color:var(--mist);font-size:.95rem}
+footer a{color:var(--gold-l);font-weight:700}
+footer .sr{font:400 1.25rem Pacifico,cursive;color:#fff}
+.tap{position:fixed;inset:0;z-index:5;display:none;place-items:center;background:rgba(9,26,20,.72);backdrop-filter:blur(3px)}
+.tap.on{display:grid}
+.tap button{border:3px solid var(--gold);background:var(--cran);color:#fff;font:700 1.35rem "Source Sans 3",sans-serif;border-radius:999px;padding:18px 34px;cursor:pointer;
+  box-shadow:0 18px 40px -12px rgba(0,0,0,.7)}
+.buy[hidden],img[hidden],.ph[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.tag i{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="page">
+<header>
+  <div class="stripes" aria-hidden="true"></div>
+  <div class="from">Sentimental Radio presents</div>
+  <h1>Sentimental <span>Christmas</span></h1>
+  <p class="strap"><span class="holly" aria-hidden="true">❦</span>The classic Christmas songs, 24 hours a day<span class="holly" aria-hidden="true">❦</span></p>
+</header>
+
+<main class="card">
+  <span class="tag" id="tag"><i></i><span id="tagt">Live</span></span>
+  <div class="art"><div class="ph" id="ph">Sentimental<br>Christmas<small>Every track takes you back</small></div><img id="img" alt="" hidden></div>
+  <h2 id="t">Sentimental Christmas</h2>
+  <p id="a">The Christmas classics</p>
+  <div class="ctrl">
+    <button class="play" id="play" type="button" aria-label="Play Sentimental Christmas"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ic" fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></button>
+    <label class="vol"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+      <span class="sr-only">Volume</span><input id="vol" type="range" min="0" max="1" step="0.01" value="1"></label>
+  </div>
+  <p class="status" id="st" role="status">Starting…</p>
+  <div class="buy" id="buy" hidden></div>
+</main>
+
+<p class="count" id="count"></p>
+
+<section class="rp" aria-labelledby="rph">
+  <h2 id="rph">Recently played</h2>
+  <ul id="recent"><li class="empty">Loading the playlist…</li></ul>
+</section>
+
+<footer>
+  <p class="sr">Sentimental Radio</p>
+  <p>Every track takes you back – all year round at <a href="/" target="_blank" rel="noopener">sentimentalradio.co.uk</a></p>
+  <p>Keep this window open while you listen.</p>
+</footer>
+</div>
+
+<div class="tap" id="tap"><button type="button" id="tapb">▶&nbsp; Press to listen</button></div>
+<audio id="au" preload="none"></audio>
+
+<script>
+(function(){
+  var STREAM="__STREAM__", API="/api/xmas";
+  var au=document.getElementById("au"), btn=document.getElementById("play"), ic=document.getElementById("ic"), st=document.getElementById("st");
+  var tap=document.getElementById("tap"), playing=false, want=false, retry=null, lastKey="";
+  var PLAY="M8 5.5v13l11-6.5z", PAUSE="M7 5h4v14H7zm6 0h4v14h-4z";
+  function q(s){return encodeURIComponent((s.artist+" "+s.title.replace(/\(.*?\)/g,"")).trim())}
+  function buy(s){var ap=s.apple||("https://music.apple.com/gb/search?term="+q(s));
+    return '<a target="_blank" rel="noopener" href="'+esc(ap)+'"><i style="--c:#FA2D48"></i>Apple Music</a>'+
+      '<a target="_blank" rel="noopener" href="https://www.amazon.co.uk/s?k='+q(s)+'&i=digital-music"><i style="--c:#25D1DA"></i>Amazon</a>'+
+      '<a target="_blank" rel="noopener" href="https://open.spotify.com/search/'+q(s)+'"><i style="--c:#1DB954"></i>Spotify</a>'}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function setUI(){ic.setAttribute("d",playing?PAUSE:PLAY);btn.setAttribute("aria-label",(playing?"Pause":"Play")+" Sentimental Christmas")}
+  function start(){
+    want=true; st.textContent="Tuning in…";
+    au.src=STREAM+"?t="+Date.now(); au.load();
+    var p=au.play();
+    if(p&&p.catch){p.catch(function(){tap.classList.add("on");st.textContent="Press play to listen";want=false})}
+  }
+  function stop(){want=false;au.pause();au.removeAttribute("src");au.load();playing=false;setUI();st.textContent="Paused – press play to listen again"}
+  btn.onclick=function(){playing||want?stop():start()};
+  document.getElementById("tapb").onclick=function(){tap.classList.remove("on");start()};
+  au.addEventListener("playing",function(){playing=true;setUI();st.textContent="You're listening to Sentimental Christmas"});
+  au.addEventListener("pause",function(){if(!want){playing=false;setUI()}});
+  function reconnect(){if(!want)return;playing=false;setUI();st.textContent="Reconnecting…";clearTimeout(retry);retry=setTimeout(start,3000)}
+  au.addEventListener("error",reconnect);au.addEventListener("stalled",function(){setTimeout(function(){if(au.readyState<3)reconnect()},8000)});
+  au.addEventListener("ended",reconnect);
+  var vol=document.getElementById("vol");vol.oninput=function(){au.volume=+vol.value};
+
+  // now playing + recently played
+  function show(d){
+    var cur=d.onair||d.last, tag=document.getElementById("tag");
+    tag.classList.toggle("off",!d.live); document.getElementById("tagt").textContent=d.live?(d.onair?"Now playing":"Live"):"Live";
+    if(cur){
+      var k=cur.artist+"|"+cur.title;
+      document.getElementById("t").textContent=cur.title; document.getElementById("a").textContent=cur.artist;
+      if(k!==lastKey){
+        lastKey=k; var img=document.getElementById("img"), ph=document.getElementById("ph");
+        if(cur.art){img.style.opacity=0;img.onload=function(){img.hidden=false;ph.hidden=true;img.style.opacity=1};img.src=cur.art;img.alt=cur.title+" – "+cur.artist}
+        else{img.hidden=true;ph.hidden=false}
+        var b=document.getElementById("buy"); b.innerHTML=buy(cur); b.hidden=false;
+        if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:cur.title,artist:cur.artist,album:"Sentimental Christmas",
+          artwork:[{src:cur.art||"/brand/icon-512.png",sizes:"512x512"}]})}catch(e){}}
+      }
+    }
+    var r=(d.recent||[]).slice(0,12), ul=document.getElementById("recent");
+    ul.innerHTML=r.length?r.map(function(x){var tm=(x.at||"").slice(11,16);
+      return '<li>'+(x.art?'<img src="'+esc(x.art.replace("600x600","120x120"))+'" alt="" loading="lazy">':'<div class="sq">♪</div>')+
+      '<div class="tx"><b>'+esc(x.title)+'</b><span>'+esc(x.artist)+'</span><div class="buy">'+buy(x)+'</div></div><time>'+esc(tm)+'</time></li>'}).join(""):'<li class="empty">The first songs will appear here shortly.</li>';
+  }
+  function load(){fetch(API,{cache:"no-store"}).then(function(r){return r.json()}).then(show).catch(function(){})}
+  load(); setInterval(load,15000);
+
+  // days to Christmas
+  (function(){var n=new Date(),x=new Date(n.getFullYear(),11,25),d=Math.ceil((x-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5),c=document.getElementById("count");
+    c.innerHTML=d>1?'Just<b>'+d+'</b>days until Christmas':d===1?'<b>One</b>more sleep until Christmas!':d===0?'<b>Happy Christmas</b> from all of us':''})();
+
+  // gentle snowfall
+  (function(){var c=document.getElementById("snow"),x=c.getContext("2d"),f=[],W,H;
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener("resize",rs);
+    for(var i=0;i<70;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,s:.3+Math.random()*.9,w:Math.random()*6});
+    (function tick(){x.clearRect(0,0,W,H);x.fillStyle="rgba(255,255,255,.8)";
+      f.forEach(function(p){p.y+=p.s;p.w+=.01;p.x+=Math.sin(p.w)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
+      requestAnimationFrame(tick)})()})();
+
+  setUI(); start();   // start playing straight away (browsers may ask for one press first)
+})();
+</script>
+</body>
+</html>
