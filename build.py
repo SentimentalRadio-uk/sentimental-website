@@ -480,6 +480,76 @@ def about_tidy(inner):
             h.decompose()
 
 
+# ---------------------------------------------------------------- legal pages (John, 9 Dec 2026: same check as Care/Cheesy/Comedy on 8 Dec)
+LEGAL_DATE = '9th December 2026'
+COOKIES_HTML = """<h2>Cookies, analytics and your information</h2>
+<p><b>Cookies.</b> We use Google Analytics to count visitors and see which pages are most popular. It only runs if you choose
+<b>Accept</b> on our cookie message – if you choose <b>Reject</b>, no analytics cookies are set. We remember your choice on your own
+device. You can change it at any time using <a href="#" data-cookie-settings>Cookie settings</a> at the bottom of every page.</p>
+<p><b>Messages and forms.</b> When you send us a message using a form on this website, it is passed to us by FormSubmit (formsubmit.co),
+a service that emails the form to us. We only use what you send to reply to you, and we don't sell or share it.</p>
+<p><b>Listening and videos.</b> Our live stream and player don't set advertising cookies. Videos on our artist pages use YouTube's
+privacy-enhanced mode, so YouTube doesn't set cookies unless you play a video.</p>
+<p><b>Your rights.</b> Under UK data protection law (the UK GDPR and the Data Protection Act 2018) you can ask for a copy of the
+information we hold about you, ask us to correct or delete it, or object to how we use it. Email us at
+<a href="mailto:hello@sentimentalradio.co.uk">hello@sentimentalradio.co.uk</a>. If you're unhappy with how we've handled your information, you can complain to the
+Information Commissioner's Office (ICO) at <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">ico.org.uk</a> or on 0303 123 1113.</p>"""
+
+
+def legal_fix(path, inner):
+    norm = lambda t: re.sub(r'[\s\xa0]+', ' ', t).strip()
+    # the company is Sentimental Radio Ltd (13909692); 12266313 is Care Radio CIC's number
+    for t in inner.find_all(string=re.compile(r'Sentimental Radio CIC|12266313')):
+        new = re.sub(r'Sentimental Radio CIC \((?:with )?company number 12266313\)', 'Sentimental Radio Ltd (company number 13909692)', str(t))
+        new = new.replace('Sentimental Radio CIC', 'Sentimental Radio Ltd').replace('12266313', '13909692')
+        t.replace_with(new)
+    for t in inner.find_all(string=re.compile(r'1st December 2025')):
+        t.replace_with(str(t).replace('1st December 2025', LEGAL_DATE))
+    if path == '/competition-rules/':
+        for q in inner.find_all('p'):
+            if 'Phone-paid Services Authority' in q.get_text() or 'psauthority' in str(q):
+                q.decompose()
+        for q in inner.find_all('p'):
+            t = norm(q.get_text())
+            if t.startswith('4.1 ') and 'Premium rates' in t:
+                sib = q.find_next_sibling(); q.decompose()
+                while sib is not None and not re.match(r'\d+\.\d', norm(sib.get_text())):
+                    nxt = sib.find_next_sibling(); sib.decompose(); sib = nxt
+                break
+        for q in inner.find_all('p'):
+            t = norm(q.get_text())
+            if t.startswith('9.7 ') and 'premium' in t.lower():
+                q.decompose()
+            elif t.startswith('9.8 '):
+                f = q.find(string=re.compile(r'9\.8'))
+                if f is not None:
+                    f.replace_with(str(f).replace('9.8', '9.7', 1))
+        n = 0; manip = None
+        for q in inner.find_all('p'):
+            t = norm(q.get_text())
+            if not re.match(r'4\.\d+\b', t):
+                continue
+            n += 1
+            f = q.find(string=re.compile(r'4\.\d+'))
+            if f is not None:
+                f.replace_with(re.sub(r'4\.\d+', f'4.{n}', str(f), count=1))
+            if 'Manipulation' in t:
+                manip = f'4.{n}'
+        if manip:
+            for t in inner.find_all(string=re.compile(r'appears at 4\.\d+')):
+                t.replace_with(re.sub(r'appears at 4\.\d+', 'appears at ' + manip, str(t)))
+    if path == '/privacy-policy/':
+        last = [q for q in inner.find_all('p') if 'last reviewed' in q.get_text()]
+        node = BeautifulSoup(COOKIES_HTML, 'html.parser')
+        if last:
+            last[-1].insert_before(node)
+        else:
+            inner.append(node)
+    if path == '/public-file/':
+        for t in inner.find_all(string=re.compile(r'Last updated: \d+ \w+ 20\d\d')):
+            t.replace_with(re.sub(r'Last updated: \d+ \w+ 20\d\d', 'Last updated: 9 December 2026', str(t)))
+
+
 def content_pages():
     for url, v in SNAP.items():
         path = url.replace(O, '')
@@ -494,6 +564,8 @@ def content_pages():
         desc = md['content'].strip() if md and md.get('content') else re.sub(r'\s+', ' ', inner.get_text(' ', strip=True))[:155]
         if path == '/about-us/':
             about_tidy(inner)
+        if path in SMALL_PRINT - {'/about-us/'}:
+            legal_fix(path, inner)
         if path in ARTIST_PAGES:
             continue
         if path == '/gary-robinsons-all-time-number-ones/':
