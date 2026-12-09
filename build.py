@@ -46,6 +46,7 @@ NAV = [('/', 'Home'), ('/about-us/', 'About us'), ('/progs/', 'Programmes'), ('/
 def page(path, title, body, desc='', wide=False, extra_head=''):
     desc = desc or 'Sentimental Radio – nostalgia and easy listening, 24 hours a day, from Sinatra and Ella to Matt Monro and Vera Lynn.'
     nav = ''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if h == path else ""}>{esc(t)}</a></li>' for h, t in NAV)
+    nav += '<li class="nav-xmas" data-xmas-season><a href="/sentimental-christmas/" data-xmas data-snow><span aria-hidden="true">❄</span> Sentimental Christmas</a></li>'
     full_title = title if 'Sentimental Radio' in title else f'{title} – Sentimental Radio'
     return f'''<!DOCTYPE html>
 <html lang="en-GB">
@@ -107,6 +108,7 @@ def page(path, title, body, desc='', wide=False, extra_head=''):
 <audio id="radio" preload="none"></audio>
 <script>window.SR={{stream:"{STREAM}",ga:"{GA}"}};</script>
 <script src="/assets/sr.js?v={VER}" defer></script>
+<script>{XMAS_JS}</script>
 </body>
 </html>
 '''
@@ -227,17 +229,34 @@ def prog_cards(items, cls='cards'):
 # ---------------------------------------------------------------- home
 XMAS_STREAM = 'https://stream.rcs.revma.com/9ag0rm8ngwpwv'
 # Sentimental Christmas (9–25 Dec 2026): banner on the home page, hidden by the browser after Christmas Day
-XMAS_BANNER = '''<section class="xmas" id="xmas" aria-label="Sentimental Christmas">
+XMAS_BANNER = '''<section class="xmas" id="xmas" data-xmas-season data-snow aria-label="Sentimental Christmas">
+  <svg class="xmas__lights" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 8 Q 50 40 100 10 T 200 10 T 300 10 T 400 10 T 500 10 T 600 10 T 700 10 T 800 10 T 900 10 T 1000 10 T 1100 10 T 1200 8" fill="none" stroke="#1d3a2c" stroke-width="3"/>
+  </svg>
+  <div class="xmas__bulbs" aria-hidden="true">''' + ''.join(f'<i style="left:{4 + n * 8.1:.1f}%;--c:{c};--d:{(n * 0.37) % 1.6:.2f}s"></i>' for n, c in enumerate(['#E8453C', '#F3D894', '#3FA35B', '#4A90E2', '#E3B04B', '#E8453C', '#F3D894', '#3FA35B', '#4A90E2', '#E3B04B', '#E8453C', '#F3D894'])) + '''</div>
+  <svg class="xmas__holly" viewBox="0 0 120 90" aria-hidden="true"><g fill="#2f7a47" stroke="#1d5a32" stroke-width="2">
+    <path d="M60 50 C 40 30, 20 40, 8 30 C 14 42, 10 50, 2 56 C 18 56, 30 66, 34 78 C 40 66, 50 60, 60 50Z"/>
+    <path d="M60 50 C 80 30, 100 40, 112 30 C 106 42, 110 50, 118 56 C 102 56, 90 66, 86 78 C 80 66, 70 60, 60 50Z"/></g>
+    <circle cx="52" cy="48" r="9" fill="#C8102E"/><circle cx="66" cy="44" r="9" fill="#D91E36"/><circle cx="60" cy="58" r="9" fill="#B3243A"/>
+    <circle cx="49" cy="45" r="2.5" fill="#fff" opacity=".7"/><circle cx="63" cy="41" r="2.5" fill="#fff" opacity=".7"/></svg>
+  <div class="xmas__baubles" aria-hidden="true"><span style="--c:#C8102E;--h:34px"></span><span style="--c:#E3B04B;--h:58px"></span><span style="--c:#2f7a47;--h:22px"></span></div>
   <div class="xmas__txt">
-    <span class="xmas__new">New – our Christmas station</span>
+    <span class="xmas__new">★ New – our Christmas station ★</span>
     <h2>Sentimental <span>Christmas</span></h2>
     <p>The classic Christmas songs, 24 hours a day, right up to Christmas Day – Bing, Nat, Ella, Dean, Doris and so many more.</p>
   </div>
   <a class="xmas__btn" href="/sentimental-christmas/" data-xmas>▶&nbsp; Listen to Sentimental Christmas</a>
-</section>
-<script>(function(){var b=document.getElementById("xmas");if(new Date()>new Date("2026-12-26T00:00:00")){b.remove();return}
-b.querySelector("[data-xmas]").addEventListener("click",function(e){var r=document.getElementById("radio");if(r&&!r.paused)r.pause();
-var w=window.open("/sentimental-christmas/","sentimentalchristmas","width=500,height=860,resizable=yes,scrollbars=yes");if(w){e.preventDefault();w.focus()}})})();</script>'''
+</section>'''
+
+# Shared on every page: Sentimental Christmas pop-up player, snow on [data-snow], hidden after Christmas Day
+XMAS_JS = '''(function(){var end=new Date("2026-12-26T00:00:00");if(new Date()>end){document.querySelectorAll("[data-xmas-season]").forEach(function(e){e.remove()});return}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-xmas]");if(!a)return;var r=document.getElementById("radio");if(r&&!r.paused)r.pause();
+var w=window.open("/sentimental-christmas/","sentimentalchristmas","width=500,height=860,resizable=yes,scrollbars=yes");if(w){e.preventDefault();w.focus()}});
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+document.querySelectorAll("[data-snow]").forEach(function(el){var c=document.createElement("canvas");c.className="snowfx";c.setAttribute("aria-hidden","true");el.appendChild(c);
+var x=c.getContext("2d"),f=[],W=0,H=0,big=el.offsetHeight>120,n=big?90:18;function rs(){W=c.width=el.offsetWidth;H=c.height=el.offsetHeight}rs();addEventListener("resize",rs);
+for(var i=0;i<n;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:(big?1.2:.8)+Math.random()*(big?2.8:1.6),s:(big?.35:.25)+Math.random()*(big?.9:.5),w:Math.random()*6});
+(function t(){x.clearRect(0,0,W,H);x.fillStyle="rgba(255,255,255,.9)";f.forEach(function(p){p.y+=p.s;p.w+=.012;p.x+=Math.sin(p.w)*.35;if(p.y>H+3){p.y=-4;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});requestAnimationFrame(t)})()})})();'''
 
 
 def xmas_page():
