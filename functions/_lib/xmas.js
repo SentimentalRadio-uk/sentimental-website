@@ -49,15 +49,23 @@ export async function pollXmas(env) {
     const cur = isXmasSong(now.artist, now.title) ? { artist: now.artist.trim(), title: now.title.trim() } : null;
     s.onair = cur;
     s.raw = [now.artist, now.title].filter(Boolean).join(" - ");
-    // cover art: current song first, then up to 3 others per check
+    // Cover art: current song first, then the others. At most 2 searches per check, because Cloudflare's free plan
+    // allows only 50 web requests per run and each search can use 10 or more. A search that finds nothing (or fails
+    // because the allowance ran out) is tried again later: after 5, 15, 45 minutes…, up to 6 times. (9 Dec 2026)
     const want = [cur, ...s.recent].filter(Boolean);
+    const nowMs = Date.now();
     let n = 0;
     for (const x of want) {
+      if (n >= 2) break;
       const k = key(x.artist, x.title);
-      if (k in s.art) continue;
-      if (n++ >= 4) break;
-      const info = await lookup(x.artist, x.title);
-      s.art[k] = { art: info.art || "", apple: info.apple || "" };
+      const a = s.art[k];
+      if (a && a.art) continue;
+      const tries = a ? (a.tries || 1) : 0;
+      if (a && (tries >= 6 || nowMs < (a.next || 0))) continue;
+      n++;
+      let info = {};
+      try { info = await lookup(x.artist, x.title); } catch (e) { info = {}; }
+      s.art[k] = info.art ? { art: info.art, apple: info.apple || "" } : { art: "", apple: "", tries: tries + 1, next: nowMs + 5 * 60000 * Math.pow(3, tries) };
     }
   } catch (e) {
     s.error = String((e && e.message) || e);
