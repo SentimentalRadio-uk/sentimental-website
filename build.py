@@ -250,7 +250,7 @@ XMAS_BANNER = '''<section class="xmas" id="xmas" data-xmas-season data-snow aria
 
 # Shared on every page: Sentimental Christmas pop-up player, snow on [data-snow], hidden after Christmas Day
 XMAS_JS = '''(function(){var end=new Date("2026-12-26T00:00:00");if(new Date()>end){document.querySelectorAll("[data-xmas-season]").forEach(function(e){e.remove()});return}
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-xmas]");if(!a)return;var r=document.getElementById("radio");if(r&&!r.paused)r.pause();
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-xmas]");if(!a)return;var r=document.getElementById("radio");if(r&&!r.paused)r.pause();if(window.Capacitor)return;
 var w=window.open("/sentimental-christmas/","sentimentalchristmas","width=500,height=860,resizable=yes,scrollbars=yes");if(w){e.preventDefault();w.focus()}});
 if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 document.querySelectorAll("[data-snow]").forEach(function(el){var c=document.createElement("canvas");c.className="snowfx";c.setAttribute("aria-hidden","true");el.appendChild(c);

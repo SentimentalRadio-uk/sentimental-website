@@ -124,7 +124,8 @@ footer .sr{font:400 1.25rem Pacifico,cursive;color:#fff}
 <footer>
   <p class="sr">Sentimental Radio</p>
   <p>Every track takes you back – all year round at <a href="/" target="_blank" rel="noopener">sentimentalradio.co.uk</a></p>
-  <p>Keep this window open while you listen.</p>
+  <p id="keep">Keep this window open while you listen.</p>
+  <p id="back" hidden><a href="/app/">← Back to Sentimental Radio</a></p>
 </footer>
 </div>
 
@@ -197,6 +198,7 @@ footer .sr{font:400 1.25rem Pacifico,cursive;color:#fff}
       f.forEach(function(p){p.y+=p.s;p.w+=.01;p.x+=Math.sin(p.w)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
       requestAnimationFrame(tick)})()})();
 
+  if(window.Capacitor||/\/app\//.test(document.referrer)){document.getElementById("back").hidden=false;document.getElementById("keep").hidden=true}
   setUI(); start();   // start playing straight away (browsers may ask for one press first)
 })();
 </script>
