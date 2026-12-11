@@ -114,7 +114,6 @@ footer .sr{font:400 1.25rem Pacifico,cursive;color:#fff}
   <div class="buy" id="buy" hidden></div>
 </main>
 
-<p class="count" id="count"></p>
 
 <section class="rp" aria-labelledby="rph">
   <h2 id="rph">Recently played</h2>
@@ -184,10 +183,6 @@ footer .sr{font:400 1.25rem Pacifico,cursive;color:#fff}
   }
   function load(){fetch(API,{cache:"no-store"}).then(function(r){return r.json()}).then(show).catch(function(){})}
   load(); setInterval(load,15000);
-
-  // days to Christmas
-  (function(){var n=new Date(),x=new Date(n.getFullYear(),11,25),d=Math.ceil((x-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5),c=document.getElementById("count");
-    c.innerHTML=d>1?'Just<b>'+d+'</b>days until Christmas':d===1?'<b>One</b>more sleep until Christmas!':d===0?'<b>Happy Christmas</b> from all of us':''})();
 
   // gentle snowfall
   (function(){var c=document.getElementById("snow"),x=c.getContext("2d"),f=[],W,H;
