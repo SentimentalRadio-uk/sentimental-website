@@ -2,7 +2,8 @@
 // Sentimental Christmas – live now playing and recently played, read from Revma (server side, so no browser CORS limits).
 // The playout engine on John's iMac sends every item's title to Revma; production items (IDs, ad breaks…) are filtered out here.
 // State lives in the shared D1 database (bound as DB), key "sentimental:xmas", via the same store as /api/nowplaying.
-import { store, lookup } from "./np.js";
+import { store, lookup, norm } from "./np.js";
+import { searchMusic } from "./music.js";
 
 export const XSTREAM = "https://stream.rcs.revma.com/9ag0rm8ngwpwv";
 const API = "https://www.revma.com/api/stations/9ag0rm8ngwpwv";
@@ -21,6 +22,24 @@ export function isXmasSong(artist, title) {
 }
 
 const key = (a, t) => (a + "|" + t).toLowerCase();
+const ARTV = 2; // bump to clear stored covers (2 = 12 Dec: playout sends "Title - Artist", earlier searches failed or found wrong pictures)
+
+// Since the DASHPLAYER cloud took over Sentimental Christmas (11 Dec 23:01) Revma gets the song name in the artist
+// field and the singer in the title field. Work out which way round each song is, so covers are found and the
+// player shows the song and singer the right way round, whichever way the playout sends them. (12 Dec 2026)
+const near = (x, y) => !!x && !!y && (x === y || x.includes(y) || y.includes(x));
+async function orient(a, b) {
+  const d = await searchMusic(`${a} ${b}`.replace(/\(.*?\)/g, ""), "song");
+  const na = norm(a), nb = norm(b);
+  let ab = 0, ba = 0;
+  for (const x of d.results || []) {
+    const xa = norm(x.artistName), xt = norm(x.trackName);
+    if (near(xa, na) && (near(xt, nb) || !near(xa, nb))) ab++;
+    if (near(xa, nb) && (near(xt, na) || !near(xa, na))) ba++;
+  }
+  return ab === ba ? null : ba > ab; // true = swapped (a is the song, b is the singer); null = can't tell
+}
+const fix = (x, swap) => (x && swap ? { ...x, artist: x.title, title: x.artist } : x);
 
 async function getJSON(url) {
   const r = await fetch(url, { headers: { "User-Agent": "SentimentalRadio-Xmas/1.0" } });
@@ -52,6 +71,7 @@ export async function pollXmas(env) {
     // Cover art: current song first, then the others. At most 2 searches per check, because Cloudflare's free plan
     // allows only 50 web requests per run and each search can use 10 or more. A search that finds nothing (or fails
     // because the allowance ran out) is tried again later: after 5, 15, 45 minutes…, up to 6 times. (9 Dec 2026)
+    if (s.artv !== ARTV) { s.art = {}; s.artv = ARTV; }
     const want = [cur, ...s.recent].filter(Boolean);
     const nowMs = Date.now();
     let n = 0;
@@ -63,9 +83,13 @@ export async function pollXmas(env) {
       const tries = a ? (a.tries || 1) : 0;
       if (a && (tries >= 6 || nowMs < (a.next || 0))) continue;
       n++;
-      let info = {};
-      try { info = await lookup(x.artist, x.title); } catch (e) { info = {}; }
-      s.art[k] = info.art ? { art: info.art, apple: info.apple || "" } : { art: "", apple: "", tries: tries + 1, next: nowMs + 5 * 60000 * Math.pow(3, tries) };
+      let swap = null, info = {};
+      try { swap = await orient(x.artist, x.title); } catch (e) { swap = null; }
+      if (swap !== null) s.swap = swap; // remember the playout's current habit for songs we can't tell
+      const sw = swap === null ? !!s.swap : swap;
+      const y = fix(x, sw);
+      try { info = await lookup(y.artist, y.title); } catch (e) { info = {}; }
+      s.art[k] = info.art ? { art: info.art, apple: info.apple || "", swap: sw } : { art: "", apple: "", swap: sw, tries: tries + 1, next: nowMs + 5 * 60000 * Math.pow(3, tries) };
     }
   } catch (e) {
     s.error = String((e && e.message) || e);
@@ -79,7 +103,13 @@ export async function readXmas(env) {
 }
 
 export function shape(s) {
-  const withArt = (x) => x && { ...x, ...(s.art && s.art[key(x.artist, x.title)]) };
+  const withArt = (x) => {
+    if (!x) return x;
+    const a = (s.art && s.art[key(x.artist, x.title)]) || {};
+    const sw = typeof a.swap === "boolean" ? a.swap : !!s.swap;
+    const { swap, tries, next, ...rest } = a;
+    return { ...fix(x, sw), ...rest };
+  };
   const cur = s.onair;
   let recent = s.recent || [];
   if (cur && recent[0] && key(recent[0].artist, recent[0].title) === key(cur.artist, cur.title)) recent = recent.slice(1);
