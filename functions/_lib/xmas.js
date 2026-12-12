@@ -22,7 +22,7 @@ export function isXmasSong(artist, title) {
 }
 
 const key = (a, t) => (a + "|" + t).toLowerCase();
-const ARTV = 2; // bump to clear stored covers (2 = 12 Dec: playout sends "Title - Artist", earlier searches failed or found wrong pictures)
+const ARTV = 3; // bump to clear stored covers (3 = 12 Dec: playout sends "Title - Artist", earlier searches failed or found wrong pictures)
 
 // Since the DASHPLAYER cloud took over Sentimental Christmas (11 Dec 23:01) Revma gets the song name in the artist
 // field and the singer in the title field. Work out which way round each song is, so covers are found and the
@@ -86,7 +86,7 @@ export async function pollXmas(env) {
       let swap = null, info = {};
       try { swap = await orient(x.artist, x.title); } catch (e) { swap = null; }
       if (swap !== null) s.swap = swap; // remember the playout's current habit for songs we can't tell
-      const sw = swap === null ? !!s.swap : swap;
+      const sw = swap === null ? (typeof s.swap === "boolean" ? s.swap : true) : swap; // can't tell: assume the playout's current habit ("Title - Artist")
       const y = fix(x, sw);
       try { info = await lookup(y.artist, y.title); } catch (e) { info = {}; }
       s.art[k] = info.art ? { art: info.art, apple: info.apple || "", swap: sw } : { art: "", apple: "", swap: sw, tries: tries + 1, next: nowMs + 5 * 60000 * Math.pow(3, tries) };
@@ -106,7 +106,7 @@ export function shape(s) {
   const withArt = (x) => {
     if (!x) return x;
     const a = (s.art && s.art[key(x.artist, x.title)]) || {};
-    const sw = typeof a.swap === "boolean" ? a.swap : !!s.swap;
+    const sw = typeof a.swap === "boolean" ? a.swap : (typeof s.swap === "boolean" ? s.swap : true);
     const { swap, tries, next, ...rest } = a;
     return { ...fix(x, sw), ...rest };
   };
