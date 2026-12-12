@@ -22,7 +22,7 @@ html,body{margin:0;min-height:100%}
 html{background:#0b2119}
 body{background:radial-gradient(120% 60% at 50% -8%,#2a6049 0%,var(--pine) 50%,#0b2119 100%) no-repeat,#0b2119;min-height:100vh;color:var(--cream);
   font:400 17px/1.55 "Source Sans 3",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:2}
 .page{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 18px calc(28px + env(safe-area-inset-bottom))}
 .stripes{height:14px;margin:0 auto 10px;max-width:220px;background:repeating-linear-gradient(to bottom,var(--gold) 0 2px,transparent 2px 5px);opacity:.8}
 header{text-align:center}
@@ -186,11 +186,13 @@ footer .sr{font:400 1.25rem Pacifico,cursive;color:#fff}
 
   // gentle snowfall
   (function(){var c=document.getElementById("snow"),x=c.getContext("2d"),f=[],W,H;
-    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    // Snow falls in front of the page (it can't be clicked), so it shows in the narrow pop-up and the app too, where the card fills the width.
+    // Devices set to "reduce motion" get a slower, lighter fall instead of none (John, 12 Dec).
+    var slow=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches, sp=slow?.35:1;
     function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener("resize",rs);
-    for(var i=0;i<70;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,s:.3+Math.random()*.9,w:Math.random()*6});
-    (function tick(){x.clearRect(0,0,W,H);x.fillStyle="rgba(255,255,255,.8)";
-      f.forEach(function(p){p.y+=p.s;p.w+=.01;p.x+=Math.sin(p.w)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
+    for(var i=0;i<(slow?45:80);i++)f.push({x:Math.random()*W,y:Math.random()*H,r:1.2+Math.random()*2.8,s:(.3+Math.random()*.9)*sp,w:Math.random()*6});
+    (function tick(){x.clearRect(0,0,W,H);x.fillStyle="rgba(255,255,255,.85)";x.shadowColor="rgba(20,60,45,.45)";x.shadowBlur=3;
+      f.forEach(function(p){p.y+=p.s;p.w+=.01;p.x+=Math.sin(p.w)*.4*sp;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
       requestAnimationFrame(tick)})()})();
 
   if(window.Capacitor||/\/app\//.test(document.referrer)){document.getElementById("back").hidden=false;document.getElementById("keep").hidden=true}

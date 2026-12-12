@@ -95,7 +95,7 @@ export function split(streamTitle) {
 const WORDS = { "2": "to", "4": "for", "u": "you", "n": "and", "&": "and", "r": "are" };
 const norm0 = (x) => (x || "").toLowerCase().normalize("NFKD").replace(/[.'’]/g, "").replace(/[̀-ͯ]/g, "").replace(/\(.*?\)|\[.*?\]/g, "").replace(/\b(feat|ft)\b\.?.*$/, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 // "Hot 2 Go" = "HOT TO GO!", "Nothing Compares 2 U" = "Nothing Compares To You"
-const norm = (x) => norm0(String(x || "").replace(/&/g, " and ")).split(" ").map((w) => WORDS[w] || w).join(" ");
+export const norm = (x) => norm0(String(x || "").replace(/&/g, " and ")).split(" ").map((w) => WORDS[w] || w).join(" ");
 const overlap = (a, b) => { const A = new Set(a.split(" ")), B = new Set(b.split(" ")); let n = 0; A.forEach((w) => { if (B.has(w)) n++; }); return n / Math.max(A.size, B.size, 1); };
 
 const LV = 3; // matching level: 3 = also rejects covers padded with plain bars (Russ Conway, 5 Dec)
