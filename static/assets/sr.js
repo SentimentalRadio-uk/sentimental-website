@@ -1,3 +1,5 @@
+/* DAX: send the listener's TCF consent string to Revma (gdpr_consent=). Needs an IAB TCF CMP on the page; without one nothing changes. */
+(function(w){if(w.daxStream)return;var tc='';function hook(){if(typeof w.__tcfapi!=='function')return false;try{w.__tcfapi('addEventListener',2,function(d,ok){if(ok&&d&&d.tcString&&(d.eventStatus==='tcloaded'||d.eventStatus==='useractioncomplete'))tc=d.tcString})}catch(e){}return true}if(!hook()){var n=0,t=setInterval(function(){if(hook()||++n>40)clearInterval(t)},500)}w.daxStream=function(b){return b+(b.indexOf('?')<0?'?':'&')+'t='+Date.now()+(tc?'&gdpr_consent='+encodeURIComponent(tc):'')}})(window);
 /* Sentimental Radio – player, live song feed, schedule, catch-up, playlist search, cookie consent */
 (function () {
   var SR = window.SR || {}, au = document.getElementById('radio'), $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
@@ -6,7 +8,7 @@
 
   /* ---------- live radio ---------- */
   function playing(on) { document.body.classList.toggle('is-playing', on); var b = $('#listen'); if (b) { b.setAttribute('aria-pressed', on); $('.listen__t', b).textContent = on ? 'Stop' : 'Listen live'; } $$('[data-play]').forEach(function (x) { if (x.classList.contains('btn')) x.textContent = on ? '■ Stop' : '▶ Listen live'; }); }
-  function play() { au.src = SR.stream + (SR.stream.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(); au.play().catch(function () { }); }
+  function play() { au.src = daxStream(SR.stream); au.play().catch(function () { }); }
   function stop() { au.pause(); au.removeAttribute('src'); au.load(); }
   function toggle() { au.paused || !au.src ? play() : stop(); }
   if (au) {

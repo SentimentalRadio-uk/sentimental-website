@@ -132,6 +132,8 @@ footer .sr{font:400 1.25rem Pacifico,cursive;color:#fff}
 <audio id="au" preload="none"></audio>
 
 <script>
+/* DAX: send the listener's TCF consent string to Revma (gdpr_consent=). Needs an IAB TCF CMP on the page; without one nothing changes. */
+(function(w){if(w.daxStream)return;var tc='';function hook(){if(typeof w.__tcfapi!=='function')return false;try{w.__tcfapi('addEventListener',2,function(d,ok){if(ok&&d&&d.tcString&&(d.eventStatus==='tcloaded'||d.eventStatus==='useractioncomplete'))tc=d.tcString})}catch(e){}return true}if(!hook()){var n=0,t=setInterval(function(){if(hook()||++n>40)clearInterval(t)},500)}w.daxStream=function(b){return b+(b.indexOf('?')<0?'?':'&')+'t='+Date.now()+(tc?'&gdpr_consent='+encodeURIComponent(tc):'')}})(window);
 (function(){
   var STREAM="__STREAM__", API="/api/xmas";
   var au=document.getElementById("au"), btn=document.getElementById("play"), ic=document.getElementById("ic"), st=document.getElementById("st");
@@ -146,7 +148,7 @@ footer .sr{font:400 1.25rem Pacifico,cursive;color:#fff}
   function setUI(){ic.setAttribute("d",playing?PAUSE:PLAY);btn.setAttribute("aria-label",(playing?"Pause":"Play")+" Sentimental Christmas")}
   function start(){
     want=true; st.textContent="Tuning in…";
-    au.src=STREAM+"?t="+Date.now(); au.load();
+    au.src=daxStream(STREAM); au.load();
     var p=au.play();
     if(p&&p.catch){p.catch(function(){tap.classList.add("on");st.textContent="Press play to listen";want=false})}
   }
