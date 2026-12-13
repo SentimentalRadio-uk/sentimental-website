@@ -16,6 +16,8 @@ SNAP = json.load(open(os.path.join(ROOT, 'snap.json')))['pages']
 SCHED = json.load(open(os.path.join(ROOT, 'sched.json')))['out']
 STREAM = 'https://stream.rcs.revma.com/7pm70tfq8vuvv'
 GA = 'G-VYZ3P08VKL'
+# DAX listener consent: Google's certified consent tool (AdSense > Privacy & messaging) – AdSense account that holds this site
+CMP_PUB = 'pub-7959773050524622'
 EMAIL = 'hello@sentimentalradio.co.uk'
 esc = html.escape
 
@@ -107,6 +109,7 @@ def page(path, title, body, desc='', wide=False, extra_head=''):
 </footer>
 <audio id="radio" preload="none"></audio>
 <script>window.SR={{stream:"{STREAM}",ga:"{GA}"}};</script>
+<script src="/assets/dax.js?v={VER}" data-cmp="{CMP_PUB}" defer></script>
 <script src="/assets/sr.js?v={VER}" defer></script>
 <script>{XMAS_JS}</script>
 </body>
@@ -260,7 +263,7 @@ for(var i=0;i<n;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:(big?1.2:.8)+M
 
 
 def xmas_page():
-    t = open(os.path.join(ROOT, 'xmas_player.html')).read().replace('__STREAM__', XMAS_STREAM).replace('__CANON__', CANON)
+    t = open(os.path.join(ROOT, 'xmas_player.html')).read().replace('__STREAM__', XMAS_STREAM).replace('__CANON__', CANON).replace('__CMP_PUB__', CMP_PUB)
     write('/sentimental-christmas/', t)
 
 

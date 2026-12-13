@@ -130,6 +130,7 @@ footer .sr{font:400 1.25rem Pacifico,cursive;color:#fff}
 
 <div class="tap" id="tap"><button type="button" id="tapb">▶&nbsp; Press to listen</button></div>
 <audio id="au" preload="none"></audio>
+<script src="/assets/dax.js?v=20261213a" data-cmp="__CMP_PUB__"></script>
 
 <script>
 (function(){
@@ -146,7 +147,7 @@ footer .sr{font:400 1.25rem Pacifico,cursive;color:#fff}
   function setUI(){ic.setAttribute("d",playing?PAUSE:PLAY);btn.setAttribute("aria-label",(playing?"Pause":"Play")+" Sentimental Christmas")}
   function start(){
     want=true; st.textContent="Tuning in…";
-    au.src=STREAM+"?t="+Date.now(); au.load();
+    au.src=window.dax?dax.stream(STREAM):STREAM+"?t="+Date.now(); au.load();
     var p=au.play();
     if(p&&p.catch){p.catch(function(){tap.classList.add("on");st.textContent="Press play to listen";want=false})}
   }
