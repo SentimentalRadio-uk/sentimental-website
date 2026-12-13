@@ -6,7 +6,7 @@
 
   /* ---------- live radio ---------- */
   function playing(on) { document.body.classList.toggle('is-playing', on); var b = $('#listen'); if (b) { b.setAttribute('aria-pressed', on); $('.listen__t', b).textContent = on ? 'Stop' : 'Listen live'; } $$('[data-play]').forEach(function (x) { if (x.classList.contains('btn')) x.textContent = on ? '■ Stop' : '▶ Listen live'; }); }
-  function play() { au.src = SR.stream + (SR.stream.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(); au.play().catch(function () { }); }
+  function play() { au.src = window.dax ? dax.stream(SR.stream) : SR.stream + (SR.stream.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(); au.play().catch(function () { }); }
   function stop() { au.pause(); au.removeAttribute('src'); au.load(); }
   function toggle() { au.paused || !au.src ? play() : stop(); }
   if (au) {
@@ -138,9 +138,13 @@
     document.body.appendChild(d);
     $$('button', d).forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.a === 'yes' ? 'yes' : 'no'); if (b.dataset.a === 'yes') loadGA(); d.remove(); }); });
   }
+  // DAX (13 Dec 2026): once Google's certified consent tool (AdSense Privacy & messaging) answers, it is in charge –
+  // our pop-up steps aside and Google Analytics follows the listener's answer there. Until then, ours as before.
+  var cmp = false;
+  if (window.dax) dax.on(function (x) { cmp = true; var b = $('#sr-ck'); if (b) b.remove(); if (x.tcString) { var ok = dax.analytics(x); set(ok ? 'yes' : 'no'); if (ok) loadGA(); } });
   var c = get(); window.srConsent = c;
-  if (c === 'yes') loadGA(); else if (c !== 'no') banner();
-  $$('[data-cookie-settings]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); banner(); }); });
+  if (c === 'yes') loadGA(); else if (c !== 'no') setTimeout(function () { if (!cmp) banner(); }, window.dax ? 2500 : 0);
+  $$('[data-cookie-settings]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); if (cmp && window.dax && dax.settings()) return; banner(); }); });
 
 })();
 /* artist picks: a different few on each visit (John, 5 Dec) */
