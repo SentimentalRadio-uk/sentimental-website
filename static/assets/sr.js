@@ -115,14 +115,6 @@
     });
   }
 
-  /* ---------- contact form ---------- */
-  window.srSend = function (f) {
-    fetch(f.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(f) })
-      .then(function (r) { if (!r.ok) throw 0; f.outerHTML = '<p class="sent">Thank you – your message is on its way to us. We read every one.</p>'; })
-      .catch(function () { f.submit(); });
-    return false;
-  };
-
   /* ---------- menu ---------- */
   var nb = $('.nav__btn'); if (nb) nb.addEventListener('click', function () { var n = $('.nav'); var o = n.classList.toggle('open'); nb.setAttribute('aria-expanded', o); });
 
