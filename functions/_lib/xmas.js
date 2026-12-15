@@ -74,6 +74,20 @@ export async function pollXmas(env) {
     if (s.artv !== ARTV) { s.art = {}; s.artv = ARTV; }
     const want = [cur, ...s.recent].filter(Boolean);
     const nowMs = Date.now();
+    // 15 Dec 2026 (John): pictures now come first from the DASHBOARD's own song-picture store – found ahead of time for
+    // every library song and kept on our server – so a song's picture shows the moment it starts. One quick request each.
+    let d = 0;
+    for (const x of want) {
+      if (d >= 8) break;
+      const k = key(x.artist, x.title);
+      if (s.art[k] && s.art[k].art) continue;
+      d++;
+      try {
+        const r = await fetch("https://dashboard.johndash.media/api/cover?a=" + encodeURIComponent(x.artist) + "&t=" + encodeURIComponent(x.title));
+        const j = r.ok ? await r.json() : {};
+        if (j.art) s.art[k] = { art: j.art, apple: "", swap: !!j.swap };
+      } catch (e) {}
+    }
     let n = 0;
     for (const x of want) {
       if (n >= 2) break;
