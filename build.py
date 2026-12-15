@@ -405,8 +405,8 @@ def contact_page():
 <li><h3>Share a memory</h3><p>A song that takes you back? We'd love to hear the story behind it.</p></li>
 <li><h3>Tell us what you think</h3><p>Ideas, favourite artists or anything else – we read every message.</p></li></ul>
 <h2 class="h2" id="form">Send us a message</h2>
-<form class="form" name="contact" method="POST" action="https://formsubmit.co/hello@sentimentalradio.co.uk" onsubmit="return window.srSend?srSend(this):true">
-<input type="hidden" name="_subject" value="Sentimental Radio website message"><input type="hidden" name="_next" value="https://www.sentimentalradio.co.uk/thank-you/"><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false">
+<form class="form" name="contact" method="POST" action="https://dashboard.johndash.media/api/siteform/sentimental">
+<input type="hidden" name="_subject" value="Sentimental Radio website message"><input type="hidden" name="_next" value="https://www.sentimentalradio.co.uk/thank-you/">
 <p class="hp"><label>Leave this empty <input name="_honey"></label></p>
 <label>Your name <input name="name" required autocomplete="name"></label>
 <label>Your email <input name="email" type="email" required autocomplete="email"></label>
@@ -489,8 +489,8 @@ COOKIES_HTML = """<h2>Cookies, analytics and your information</h2>
 <p><b>Cookies.</b> We use Google Analytics to count visitors and see which pages are most popular. It only runs if you choose
 <b>Accept</b> on our cookie message – if you choose <b>Reject</b>, no analytics cookies are set. We remember your choice on your own
 device. You can change it at any time using <a href="#" data-cookie-settings>Cookie settings</a> at the bottom of every page.</p>
-<p><b>Messages and forms.</b> When you send us a message using a form on this website, it is passed to us by FormSubmit (formsubmit.co),
-a service that emails the form to us. We only use what you send to reply to you, and we don't sell or share it.</p>
+<p><b>Messages and forms.</b> When you send us a message using a form on this website, it is emailed to us by our own DASHBOARD system
+(dashboard.johndash.media, run by John Dash Media). We only use what you send to reply to you, and we don't sell or share it.</p>
 <p><b>Listening and videos.</b> Our live stream and player don't set advertising cookies. Videos on our artist pages use YouTube's
 privacy-enhanced mode, so YouTube doesn't set cookies unless you play a video.</p>
 <p><b>Your rights.</b> Under UK data protection law (the UK GDPR and the Data Protection Act 2018) you can ask for a copy of the
