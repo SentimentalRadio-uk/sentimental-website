@@ -112,6 +112,7 @@ def page(path, title, body, desc='', wide=False, extra_head=''):
 <script src="/assets/dax.js?v={VER}" data-cmp="{CMP_PUB}" defer></script>
 <script src="/assets/sr.js?v={VER}" defer></script>
 <script>{XMAS_JS}</script>
+<script src="/assets/season.js?v={VER}" data-line="Merry Christmas from Sentimental Radio – every track takes you back" data-c1="#8e2f1e" data-c2="#C05C42" data-text="#fff8ec" defer></script>
 </body>
 </html>
 '''
