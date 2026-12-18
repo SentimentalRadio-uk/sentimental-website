@@ -16,22 +16,26 @@
 
   var css =
     '.ssn-bar{position:relative;z-index:50;display:flex;align-items:center;justify-content:center;gap:.6em;' +
-    'padding:.55em 2.6em .55em 1em;background:linear-gradient(90deg,' + c1 + ',' + c2 + ');color:' + tc + ';' +
-    'font:600 15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;' +
+    'padding:.75em 2.8em .75em 1em;background:linear-gradient(90deg,' + c1 + ',' + c2 + ');color:' + tc + ';' +
+    'font:700 17px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;' +
     'box-shadow:inset 0 -3px 0 rgba(255,215,90,.85)}' +
     '.ssn-bar a{color:inherit;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}' +
-    '.ssn-bar svg{flex:0 0 auto;width:26px;height:26px}' +
+    '.ssn-bar svg{flex:0 0 auto;width:30px;height:30px}' +
     '.ssn-x{position:absolute;right:.5em;top:50%;transform:translateY(-50%);background:none;border:0;color:inherit;' +
     'font-size:20px;line-height:1;cursor:pointer;opacity:.8;padding:.2em .4em}' +
     '.ssn-x:hover{opacity:1}' +
-    '.ssn-lights{height:14px;background:radial-gradient(circle at 7px 7px,#ffd75a 0 3px,transparent 4px) 0 0/28px 14px,' +
-    'radial-gradient(circle at 21px 7px,#ff4d6d 0 3px,transparent 4px) 0 0/28px 14px,' +
-    'linear-gradient(#0000 6px,rgba(0,0,0,.25) 6px 8px,#0000 8px);position:relative;z-index:49;' +
-    'animation:ssn-tw 2.4s steps(2) infinite}' +
-    '@keyframes ssn-tw{50%{filter:hue-rotate(160deg) brightness(1.15)}}' +
+    '.ssn-lights{height:30px;position:relative;z-index:49;margin-bottom:-30px;pointer-events:none;' +
+    'background:url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="30">' +
+      '<path d="M0 4 Q30 22 60 4 Q90 22 120 4" fill="none" stroke="#1c6b34" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M0 4 Q30 22 60 4 Q90 22 120 4" fill="none" stroke="#2e8b47" stroke-width="3" stroke-dasharray="2 4"/>' +
+      '<line x1="30" y1="13" x2="30" y2="18" stroke="#c9a227" stroke-width="1.5"/><circle cx="30" cy="22" r="5.5" fill="#d4142f"/><circle cx="28.5" cy="20.5" r="1.6" fill="#fff" opacity=".7"/>' +
+      '<line x1="90" y1="13" x2="90" y2="18" stroke="#c9a227" stroke-width="1.5"/><circle cx="90" cy="22" r="5.5" fill="#e2b23a"/><circle cx="88.5" cy="20.5" r="1.6" fill="#fff" opacity=".7"/>' +
+      '<circle cx="15" cy="10" r="2.4" fill="#ffe680"/><circle cx="45" cy="10" r="2.4" fill="#ff6b81"/><circle cx="75" cy="10" r="2.4" fill="#7fd3ff"/><circle cx="105" cy="10" r="2.4" fill="#ffe680"/>' +
+      '</svg>') + '") 0 0/120px 30px repeat-x;animation:ssn-tw 1.8s steps(2) infinite}' +
+    '@keyframes ssn-tw{50%{filter:brightness(1.25) saturate(1.3)}}' +
     '.ssn-snow{position:fixed;inset:0;pointer-events:none;z-index:9998}' +
     '@media (prefers-reduced-motion:reduce){.ssn-lights{animation:none}}' +
-    '@media (max-width:600px){.ssn-bar{font-size:13.5px}.ssn-bar svg{width:20px;height:20px}}';
+    '@media (max-width:600px){.ssn-bar{font-size:14px}.ssn-bar svg{width:20px;height:20px}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var holly = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#1f7a3a" d="M16 15c-3-6-9-7-13-5 2 1 2 3 1 5 3-1 4 1 4 3 2-2 5-3 8-3z"/>' +
@@ -62,8 +66,8 @@
     var g = cv.getContext('2d'), W, H, flakes = [], dpr = Math.min(window.devicePixelRatio || 1, 2);
     function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
     size(); addEventListener('resize', size);
-    var n = W < 600 ? 35 : 70;
-    for (var i = 0; i < n; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.6,
+    var n = W < 600 ? 45 : 110;
+    for (var i = 0; i < n; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1.2 + Math.random() * 3.2,
       s: .3 + Math.random() * .9, w: Math.random() * 6.28, a: .45 + Math.random() * .45 });
     var run = true;
     document.addEventListener('visibilitychange', function () { run = !document.hidden; if (run) requestAnimationFrame(step); });
