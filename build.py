@@ -257,15 +257,14 @@ XMAS_BANNER = '''<section class="xmas" id="xmas" data-xmas-season data-snow aria
 SJ_XMAS = '''<section class="sjx" data-xmas-season data-snow aria-label="Peter Milburn's Christmas Sentimental Journey">
   <svg class="sjx__lights" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q 50 34 100 8 T 200 8 T 300 8 T 400 8 T 500 8 T 600 8 T 700 8 T 800 8 T 900 8 T 1000 8 T 1100 8 T 1200 8" fill="none" stroke="#2f7a47" stroke-width="5"/></svg>
   <div class="sjx__bulbs" aria-hidden="true">''' + ''.join(f'<i style="left:{3 + n * 8.0:.1f}%;--c:{c}"></i>' for n, c in enumerate(['#E8453C', '#F3D894', '#3FA35B', '#4A90E2', '#E3B04B', '#E8453C', '#F3D894', '#3FA35B', '#4A90E2', '#E3B04B', '#E8453C', '#F3D894'])) + '''</div>
-  <div class="sjx__pic"><img src="/brand/icon-512.png" alt="Sentimental Radio" width="230" height="230" loading="lazy"></div>
   <div class="sjx__txt">
     <span class="sjx__new">&#9733; Christmas special &#9733;</span>
     <h2>Peter Milburn&rsquo;s <span>Christmas Sentimental Journey</span></h2>
     <p class="sjx__lead">Playing Christmas favourites by Bing Crosby, Nat King Cole, Ella Fitzgerald, Frank Sinatra, The Carpenters, Matt Monro and more.</p>
     <ul class="sjx__times">
-      <li><b>Tuesday 22 December</b><span>12 noon &ndash; 2pm</span></li>
-      <li><b>Christmas Eve</b><span>7pm &ndash; 9pm</span></li>
-      <li><b>Christmas Day</b><span>10am &ndash; 12 noon and 9pm &ndash; 11pm</span></li>
+      <li><em class="sjx__ico">&#10052;</em><b>Tuesday<small>22 December</small></b><span><i>12 noon</i><u>to</u><i>2pm</i></span></li>
+      <li><em class="sjx__ico">&#9733;</em><b>Christmas Eve</b><span><i>7pm</i><u>to</u><i>9pm</i></span></li>
+      <li><em class="sjx__ico">&#127876;</em><b>Christmas Day</b><span><i>10am</i><u>to</u><i>12 noon</i></span><span class="sjx__2"><i>9pm</i><u>to</u><i>11pm</i></span></li>
     </ul>
   </div>
 </section>'''
