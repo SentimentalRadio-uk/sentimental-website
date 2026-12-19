@@ -256,7 +256,7 @@ XMAS_BANNER = '''<section class="xmas" id="xmas" data-xmas-season data-snow aria
 # Peter Milburn's Christmas Sentimental Journey times (22-25 Dec 2026), hidden by the browser after Christmas Day
 SJ_XMAS = '''<section class="sjx" data-xmas-season aria-label="Peter Milburn's Christmas Sentimental Journey">
   <h2>Peter Milburn&rsquo;s <span>Christmas Sentimental Journey</span></h2>
-  <p class="sjx__lead">Join Peter Milburn for a Christmas edition of Sentimental Journey, with songs from Bing Crosby, Nat King Cole, Ella Fitzgerald, Frank Sinatra, The Carpenters, Matt Monro and more. On air:</p>
+  <p class="sjx__lead">Join Peter Milburn for a Christmas edition of Sentimental Journey, playing Christmas favourites by Bing Crosby, Nat King Cole, Ella Fitzgerald, Frank Sinatra, The Carpenters, Matt Monro and more. On air:</p>
   <ul class="sjx__times">
     <li><b>Tuesday 22 December</b><span>12 noon &ndash; 2pm</span></li>
     <li><b>Christmas Eve</b><span>7pm &ndash; 9pm</span></li>
