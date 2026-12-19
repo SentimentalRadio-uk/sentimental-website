@@ -650,7 +650,7 @@ if os.path.isdir(SITE):
     shutil.rmtree(SITE)
 shutil.copytree(os.path.join(ROOT, 'static'), SITE)
 progs_page(); home(); catchup_page(); played_page(); contact_page(); player_page(); xmas_page(); content_pages(); artist_pages()
-write('/app/', page('/app/', 'Listen live', open(os.path.join(SITE, 'player', 'index.html')).read().split('<main id="main" class="wrap">')[1].split('</main>')[0]))
+write('/app/', page('/app/', 'Listen live', SJ_XMAS + open(os.path.join(SITE, 'player', 'index.html')).read().split('<main id="main" class="wrap">')[1].split('</main>')[0]))
 
 # sitemap + robots
 urls = [p for p in BUILT if p not in ('/thank-you/', '/app/')]
