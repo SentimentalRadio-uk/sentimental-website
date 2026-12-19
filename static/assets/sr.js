@@ -22,21 +22,22 @@
   }
 
   /* ---------- songs ---------- */
+  function A(u) { return u && /^https:\/\/[^/]*dzcdn\.net\//.test(u) ? '/api/art?u=' + encodeURIComponent(u) : u; }
   function q(s) { return encodeURIComponent((s.artist + ' ' + s.title.replace(/\(.*?\)/g, '')).trim()); }
   function buy(s) {
     var ap = s.apple || ('https://music.apple.com/gb/search?term=' + q(s));
     return '<a target="_blank" rel="noopener" href="' + esc(ap) + '">Apple Music</a><a target="_blank" rel="noopener" href="https://www.amazon.co.uk/s?k=' + q(s) + '&i=digital-music">Amazon</a><a target="_blank" rel="noopener" href="https://open.spotify.com/search/' + q(s) + '">Spotify</a>';
   }
   function when(s) { try { return new Date(s.at).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Europe/London' }).replace(' ', ''); } catch (e) { return ''; } }
-  function card(s) { var a = s.art || '/brand/icon-512.png'; return '<li class="song"><img loading="lazy" alt="" src="' + esc(a) + '" onerror="this.onerror=null;this.src=\'/brand/icon-512.png\'"><div><time>' + esc(when(s)) + '</time><b>' + esc(s.title) + '</b><span>' + esc(s.artist) + '</span><span class="buy">' + buy(s) + '</span></div></li>'; }
+  function card(s) { var a = A(s.art) || '/brand/icon-512.png'; return '<li class="song"><img loading="lazy" alt="" src="' + esc(a) + '" onerror="this.onerror=null;this.src=\'/brand/icon-512.png\'"><div><time>' + esc(when(s)) + '</time><b>' + esc(s.title) + '</b><span>' + esc(s.artist) + '</span><span class="buy">' + buy(s) + '</span></div></li>'; }
   var last = '';
   function show(d) {
     var list = (d && d.recent) || []; if (!list.length) return;
     var n = list[0]; cur = n; var key = n.artist + '|' + n.title;
     if (key !== last) {
       last = key;
-      var np = $('#np'); if (np) { np.hidden = false; $('#np-title').textContent = n.title; $('#np-artist').textContent = n.artist; $('#np-art').src = n.art || '/brand/icon-192.png'; }
-      [['hn', 'hn'], ['pl', 'pl']].forEach(function (p) { var t = $('#' + p[0] + '-title'); if (t) { t.textContent = n.title; $('#' + p[0] + '-artist').textContent = n.artist; $('#' + p[0] + '-art').src = n.art || '/brand/icon-512.png'; $('#' + p[0] + '-buy').innerHTML = buy(n); } });
+      var np = $('#np'); if (np) { np.hidden = false; $('#np-title').textContent = n.title; $('#np-artist').textContent = n.artist; $('#np-art').src = A(n.art) || '/brand/icon-192.png'; }
+      [['hn', 'hn'], ['pl', 'pl']].forEach(function (p) { var t = $('#' + p[0] + '-title'); if (t) { t.textContent = n.title; $('#' + p[0] + '-artist').textContent = n.artist; var ai = $('#' + p[0] + '-art'); ai.onerror = function () { ai.onerror = null; ai.src = '/brand/icon-512.png'; }; ai.src = A(n.art) || '/brand/icon-512.png'; $('#' + p[0] + '-buy').innerHTML = buy(n); } });
       if (!au.paused) meta();
     }
     var r = $('#recent'); if (r) { var rn = +(r.getAttribute('data-n') || 12); r.innerHTML = list.slice(1, 1 + rn).map(card).join('') + (r.getAttribute('data-more') ? '<li class="song song--more"><a href="/played/"><span>What was that song?</span><b>→</b></a></li>' : ''); }
