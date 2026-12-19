@@ -252,6 +252,19 @@ XMAS_BANNER = '''<section class="xmas" id="xmas" data-xmas-season data-snow aria
   <a class="xmas__btn" href="/sentimental-christmas/" data-xmas>▶&nbsp; Listen to Sentimental Christmas</a>
 </section>'''
 
+
+# Peter Milburn's Christmas Sentimental Journey times (22-25 Dec 2026), hidden by the browser after Christmas Day
+SJ_XMAS = '''<section class="sjx" data-xmas-season aria-label="Peter Milburn's Christmas Sentimental Journey">
+  <h2>Peter Milburn&rsquo;s <span>Christmas Sentimental Journey</span></h2>
+  <p class="sjx__lead">Join Peter Milburn for a Christmas edition of Sentimental Journey, on air at these times:</p>
+  <ul class="sjx__times">
+    <li><b>Tuesday 22 December</b><span>12 noon &ndash; 2pm</span></li>
+    <li><b>Christmas Eve, Thursday 24 December</b><span>7pm &ndash; 9pm</span></li>
+    <li><b>Christmas Day, Friday 25 December</b><span>10am &ndash; 12 noon and 9pm &ndash; 11pm</span></li>
+  </ul>
+  <p class="sjx__listen"><button class="btn btn--big" type="button" data-play>&#9654; Listen live</button></p>
+</section>'''
+
 # Shared on every page: Sentimental Christmas pop-up player, snow on [data-snow], hidden after Christmas Day
 XMAS_JS = '''(function(){var end=new Date("2026-12-26T00:00:00");if(new Date()>end){document.querySelectorAll("[data-xmas-season]").forEach(function(e){e.remove()});return}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-xmas]");if(!a)return;var r=document.getElementById("radio");if(r&&!r.paused)r.pause();if(window.Capacitor)return;
@@ -284,7 +297,7 @@ def home():
     <span class="buy" id="hn-buy"></span>
   </div>
 </section>'''
-    body = XMAS_BANNER + hero + f'''
+    body = XMAS_BANNER + SJ_XMAS + hero + f'''
 <section class="sec"><h2 class="h2">Recently played</h2>
 <ul class="songs songs--home" id="recent" data-n="9" data-more="1"><li class="songs__wait">Loading the playlist…</li></ul></section>
 <section class="sec"><h2 class="h2">Some of the artists we play</h2>{art_pick(5)}</section>

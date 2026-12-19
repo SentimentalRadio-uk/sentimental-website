@@ -298,3 +298,14 @@ select:focus,input:focus,textarea:focus{border-color:var(--terra);outline:0}
 .nav li.nav-xmas a:hover{background:linear-gradient(#236b4c,#164032);color:#fff}
 .nav li.nav-xmas a span{color:#fff}
 @media (max-width:760px){.nav li.nav-xmas{margin-left:0}.nav li.nav-xmas a{border:0;border-top:3px solid #E3B04B}}
+
+/* Peter Milburn's Christmas Sentimental Journey times */
+.sjx{margin:18px 0 0;padding:26px 30px;border-radius:var(--r);background:#FBF3E6;border:2px solid #C05C42;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.sjx h2{margin:0 0 .3em;font-size:1.9rem;line-height:1.2;color:#7a2e22}
+.sjx h2 span{color:#C05C42}
+.sjx__lead{margin:0 0 .8em;font-size:1.1rem}
+.sjx__times{list-style:none;margin:0 0 1em;padding:0;display:grid;gap:10px}
+.sjx__times li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;padding:12px 16px;background:#fff;border-left:5px solid #2f7a47;border-radius:8px;font-size:1.1rem}
+.sjx__times li b{color:#7a2e22}
+.sjx__times li span{font-weight:700}
+.sjx__listen{margin:0}
